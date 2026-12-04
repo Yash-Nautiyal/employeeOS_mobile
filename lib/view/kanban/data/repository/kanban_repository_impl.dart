@@ -1,7 +1,6 @@
 import 'package:employeeos/core/user/user_info_index.dart';
 import 'package:employeeos/view/kanban/data/datasources/kanban_remote_datasource.dart';
-import 'package:employeeos/view/kanban/domain/modals/kanban_modal.dart';
-import 'package:employeeos/view/kanban/domain/repositories/kanban_repository.dart';
+import 'package:employeeos/view/kanban/domain/index.dart';
 
 /// Supabase-backed implementation of [KanbanRepository].
 /// Uses [UserInfoService] for mapping user ids to assignees when needed.

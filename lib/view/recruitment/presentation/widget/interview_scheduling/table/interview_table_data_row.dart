@@ -1,11 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:employeeos/core/common/components/ui/custom_textbutton.dart';
-import 'package:employeeos/view/recruitment/domain/interview_scheduling/entities/interview_candidate.dart';
-import 'package:employeeos/view/recruitment/domain/interview_scheduling/entities/interview_enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 class InterviewTableDataRow extends StatefulWidget {
   const InterviewTableDataRow({

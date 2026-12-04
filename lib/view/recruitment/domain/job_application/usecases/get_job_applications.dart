@@ -1,5 +1,4 @@
-import 'package:employeeos/view/recruitment/domain/job_application/entities/job_application.dart';
-import 'package:employeeos/view/recruitment/domain/job_application/repositories/job_application_repository.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 class GetJobApplicationsUseCase {
   final JobApplicationRepository repository;

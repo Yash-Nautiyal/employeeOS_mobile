@@ -1,5 +1,6 @@
-import 'package:employeeos/core/index.dart' show CustomTextfield;
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
 
 /// Shared search + Filters + Sort row for recruitment list pages
 /// (job postings, applications, etc.).

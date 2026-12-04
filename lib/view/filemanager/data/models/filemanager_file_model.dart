@@ -1,5 +1,4 @@
-import 'package:employeeos/view/filemanager/domain/entities/files_models.dart'
-    show FileEntity, FileRole, FileTag, SharedUser;
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 /// Data-layer model for a file row coming from Supabase / RPC.
 /// Maps to the domain [FileEntity] via [toEntity].

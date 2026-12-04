@@ -1,4 +1,4 @@
-import 'package:employeeos/core/routing/app_redirects.dart';
+import 'package:employeeos/core/routing/app_routes/app_redirects.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -61,6 +61,34 @@ void main() {
         isEmployee: true,
       );
       expect(redirect, '/app/user');
+    });
+
+    // A share that opens the app while signed out waits in ShareCubit; the
+    // sheet lives in the /app shell, so these paths decide when it can show.
+    test('signed out, a share destination route goes to auth', () {
+      for (final path in ['/app/chat', '/app/files', '/app/kanban']) {
+        expect(
+          appRedirectForPath(
+            path: path,
+            isAuthResolving: false,
+            isAuthenticated: false,
+            isEmployee: false,
+          ),
+          '/auth',
+        );
+      }
+    });
+
+    test('after sign-in the auth page lands in the /app shell', () {
+      expect(
+        appRedirectForPath(
+          path: '/auth',
+          isAuthResolving: false,
+          isAuthenticated: true,
+          isEmployee: false,
+        ),
+        '/app/user',
+      );
     });
   });
 }

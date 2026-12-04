@@ -1,13 +1,12 @@
 import 'package:dotted_border/dotted_border.dart';
-import 'package:employeeos/core/index.dart'
-    show AppPallete, CustomDivider, CustomTextButton, CustomTextfield;
-import 'package:employeeos/view/kanban/domain/index.dart'
-    show KanbanAssignee, KanbanAttachment, KanbanGroupItem, KanbanUploadFile;
-import 'package:employeeos/view/kanban/presentation/index.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:mime/mime.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/kanban/domain/index.dart';
+import 'package:employeeos/view/kanban/presentation/index.dart';
 
 class OverviewSideMenu extends StatelessWidget {
   final KanbanGroupItem task;

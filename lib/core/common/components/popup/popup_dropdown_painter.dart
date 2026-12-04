@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'popup_arrow_side.dart';
+import 'package:employeeos/core/common/components/popup/popup_arrow_side.dart';
 
 /// Paints the popup in the same style as [CustomDropdownPainter]: unified path
 /// (rounded rect + arrow notch), gradient fill, shadow. Arrow can be on any

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Share-sheet entries (activity-alias labels in AndroidManifest.xml). Kept short: the
+         chooser prints the app name above them and cuts longer labels to "EmployeeO…". -->
+    <string name="share_to_chat">Chat</string>
+    <string name="share_to_files">Files</string>
+    <string name="share_to_kanban">Kanban</string>
+</resources>

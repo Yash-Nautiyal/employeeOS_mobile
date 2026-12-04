@@ -1,8 +1,9 @@
 import 'dart:io';
-import 'package:dartz/dartz.dart';
-import 'package:employeeos/core/error/failures.dart';
 
-import '../repositories/chat_repository.dart';
+import 'package:dartz/dartz.dart';
+
+import 'package:employeeos/core/error/index.dart';
+import 'package:employeeos/view/chat/domain/repositories/chat_repository.dart';
 
 class SendMessageUseCase {
   final ChatRepository repository;

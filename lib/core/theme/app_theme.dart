@@ -1,8 +1,21 @@
-import 'package:employeeos/core/theme/app_pallete.dart';
-import 'package:employeeos/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart' show GoogleFonts;
+
+import 'package:employeeos/core/index.dart';
+
+/// Status bar + navigation bar icon colors for [brightness].
+SystemUiOverlayStyle systemOverlayStyleFor(Brightness brightness) {
+  final isDark = brightness == Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+    statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+    systemNavigationBarDividerColor: Colors.transparent,
+  );
+}
 
 class AppTheme {
   static ThemeData lightTheme = buildTheme(brightness: Brightness.light);
@@ -115,11 +128,7 @@ ThemeData buildTheme({
             ? AppPallete.white
             : AppPallete.grey800,
       ),
-      systemOverlayStyle: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness:
-            brightness == Brightness.dark ? Brightness.light : Brightness.dark,
-      ),
+      systemOverlayStyle: systemOverlayStyleFor(brightness),
     ),
     //-------------------------------------------------------------------------------------
 
@@ -297,7 +306,7 @@ ThemeData buildTheme({
     //-------------------------------------------------------------------------------------
 
     //Tab Bar Theme
-    tabBarTheme: TabBarTheme(
+    tabBarTheme: TabBarThemeData(
       labelStyle: AppTypography.buttonLarge.copyWith(
         color: brightness == Brightness.dark
             ? AppPallete.white

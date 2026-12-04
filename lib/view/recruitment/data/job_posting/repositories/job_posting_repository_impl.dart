@@ -1,7 +1,5 @@
-import '../../../domain/index.dart' show JobPosting, JobPostingRepository;
-import '../../../domain/job_posting/entities/job_applications_page.dart';
-import '../datasources/job_posting_remote_datasource.dart';
-import '../models/job_posting_model.dart';
+import 'package:employeeos/view/recruitment/data/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 class JobPostingRepositoryImpl implements JobPostingRepository {
   JobPostingRepositoryImpl(this._remote);

@@ -1,4 +1,4 @@
-import '../../domain/entities/reaction.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 class ReactionModel extends Reaction {
   ReactionModel({

@@ -1,17 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../index.dart'
-    show
-        AddShareParticipantEvent,
-        FetchAvailableUsersEvent,
-        FilemanagerBloc,
-        FilemanagerErrorActionState,
-        FilemanagerLoaded,
-        FilemanagerState,
-        SharedUser,
-        UserPermission;
-import 'share_file_dialog.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/index.dart';
 
 /// Result returned when the user confirms sharing in [ShareFileDialogRunner].
 class ShareDialogResult {

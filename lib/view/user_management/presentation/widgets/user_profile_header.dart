@@ -1,7 +1,7 @@
-import 'package:employeeos/core/common/actions/user_actions.dart';
-import 'package:employeeos/core/theme/app_pallete.dart' show AppPallete;
-import 'package:employeeos/view/user_management/presentation/widgets/user_account_tab.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/user_management/presentation/widgets/user_account_tab.dart';
 
 class UserProfileHeader extends StatelessWidget {
   final ThemeData theme;

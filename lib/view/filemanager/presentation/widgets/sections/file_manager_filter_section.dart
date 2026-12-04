@@ -1,16 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../index.dart'
-    show
-        FileManagerFilterController,
-        FileManagerFilterState,
-        FileTypeFilter,
-        FilterControllerProvider,
-        FilterDateRangeWidget,
-        FilterFileTypeWidget,
-        FilterSearchWidget,
-        FilterStatusWidget,
-        ViewType;
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/index.dart';
 
 /// Simple filter section widget that orchestrates all filter components
 /// No state persistence - starts fresh every time

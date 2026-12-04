@@ -1,5 +1,6 @@
-import 'package:employeeos/core/network/run_supabase_remote.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:employeeos/core/network/index.dart';
 
 /// Supabase RPCs for recruitment shortlist (applications + interviews atomically).
 class InterviewRemoteDatasource {

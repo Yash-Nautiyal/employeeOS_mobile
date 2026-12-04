@@ -2,7 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../index.dart' show SharedUser, SideMenuPopup, UserPermission;
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/widgets/side_menu/side_menu_popup.dart';
 
 class SideMenuShareSection extends StatelessWidget {
   const SideMenuShareSection({

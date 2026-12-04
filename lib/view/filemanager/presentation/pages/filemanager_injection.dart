@@ -1,7 +1,7 @@
-import 'package:employeeos/core/index.dart' show UserInfoService;
-import '../../domain/index.dart';
-import '../../data/index.dart';
-import '../index.dart' show FilemanagerBloc;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/data/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/bloc/filemanager_bloc.dart';
 
 /// Central place to build [FilemanagerBloc] and its dependencies.
 /// Use this from the filemanager view (or route) so the UI stays free of wiring.

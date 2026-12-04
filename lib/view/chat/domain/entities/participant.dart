@@ -1,5 +1,6 @@
-import 'package:employeeos/core/theme/app_pallete.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/theme/index.dart';
 
 enum ParticipantStatus { online, offline, away, busy }
 

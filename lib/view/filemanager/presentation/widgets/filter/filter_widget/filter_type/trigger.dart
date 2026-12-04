@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:employeeos/core/index.dart' show AppPallete;
-import '../../../../../domain/entities/filter_models.dart' show FileTypeFilter;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 class FileTypeFilterTrigger extends StatelessWidget {
   final Set<FileTypeFilter> selectedTypes;

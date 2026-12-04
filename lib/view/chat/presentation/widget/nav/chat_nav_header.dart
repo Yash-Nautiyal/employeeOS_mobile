@@ -1,15 +1,9 @@
-import 'package:employeeos/core/common/components/popup/popup.dart';
-import 'package:employeeos/core/common/components/popup/responsive_popup_item.dart';
-import 'package:employeeos/core/common/components/ui/custom_textfield.dart';
-import 'package:employeeos/core/routing/app_routes.dart';
-import 'package:employeeos/core/theme/app_pallete.dart' show AppPallete;
-import 'package:employeeos/view/chat/domain/entities/conversation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:toastification/toastification.dart';
 
-import '../../../../../core/index.dart'
-    show ResponsivePopupController, showCustomToast;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 class ChatNavHeader extends StatelessWidget implements PreferredSizeWidget {
   final ThemeData theme;

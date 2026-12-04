@@ -1,16 +1,6 @@
-import 'package:employeeos/core/common/components/popup/popup.dart';
-import 'package:employeeos/core/index.dart'
-    show
-        AppPallete,
-        CustomAlertDialog,
-        CustomAlertDialogStyle,
-        EditPopupItem,
-        ViewPopupItem,
-        ResponsivePopupItem,
-        DestructivePopupItem,
-        PopupPreferredPosition,
-        ResponsivePopupController;
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class JobPostingCardHeader extends StatefulWidget {
   final ThemeData theme;

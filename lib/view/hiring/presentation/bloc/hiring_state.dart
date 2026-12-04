@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:employeeos/view/hiring/domain/entities/hiring_model.dart';
+
+import 'package:employeeos/view/hiring/domain/index.dart';
 
 enum HiringStatus { initial, loading, success, failure }
 

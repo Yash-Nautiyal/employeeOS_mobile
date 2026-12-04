@@ -1,6 +1,7 @@
-import 'package:employeeos/view/hiring/domain/entities/hiring_model.dart';
-import 'package:employeeos/view/hiring/presentation/widget/hiring_pipeline_container.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/view/hiring/domain/index.dart';
+import 'package:employeeos/view/hiring/presentation/widget/hiring_pipeline_container.dart';
 
 PipelineOverview _overviewForJob(JobPipelineData job) {
   return PipelineOverview(
@@ -29,13 +30,11 @@ PipelineOverview _overviewForJob(JobPipelineData job) {
 
 class HiringJobPipelines extends StatefulWidget {
   final ThemeData theme;
-  final ScrollController scrollController;
   final List<JobPipelineData> data;
 
   const HiringJobPipelines({
     super.key,
     required this.theme,
-    required this.scrollController,
     required this.data,
   });
 
@@ -43,8 +42,7 @@ class HiringJobPipelines extends StatefulWidget {
   State<HiringJobPipelines> createState() => _HiringJobPipelinesState();
 }
 
-class _HiringJobPipelinesState extends State<HiringJobPipelines>
-    with TickerProviderStateMixin {
+class _HiringJobPipelinesState extends State<HiringJobPipelines> {
   List<bool> expandedStates = [];
 
   @override
@@ -93,8 +91,8 @@ class _HiringJobPipelinesState extends State<HiringJobPipelines>
 
     return shouldUseGridLayout
         ? GridView.builder(
-            controller: widget.scrollController,
             shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
             itemCount: widget.data.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -209,9 +207,10 @@ class _HiringJobPipelinesState extends State<HiringJobPipelines>
                   : const SizedBox.shrink(),
             )
           else
-            Expanded(
-              child: Container(
-                constraints: const BoxConstraints(maxHeight: 250),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+              child: SizedBox(
+                height: 220,
                 child: HiringPipelineContainer(
                   theme: widget.theme,
                   big: false,

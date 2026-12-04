@@ -12,7 +12,8 @@ extension KanbanTaskHandlers on KanbanBloc {
         columnId: event.columnId,
         taskName: event.taskName,
       );
-      final newColumns = current.columns.map((c) {
+      final latest = _latest(current);
+      final newColumns = latest.columns.map((c) {
         if (c.id != event.columnId) return c;
         final created = List<KanbanGroupItem>.from(c.createdByMe)
           ..insert(0, newTask);
@@ -24,10 +25,10 @@ extension KanbanTaskHandlers on KanbanBloc {
             assignedToMe: c.assignedToMe);
       }).toList();
       emit(KanbanSuccessActionState('Task added successfully'));
-      emit(current.copyWith(columns: newColumns, isActionLoading: false));
+      emit(latest.copyWith(columns: newColumns, isActionLoading: false));
     } catch (e) {
       emit(KanbanErrorActionState('Failed to add task'));
-      emit(current.copyWith(isActionLoading: false));
+      emit(_latest(current).copyWith(isActionLoading: false));
     }
   }
 
@@ -114,14 +115,15 @@ extension KanbanTaskHandlers on KanbanBloc {
     emit(current.copyWith(isActionLoading: true));
     try {
       final res = await _deleteTaskUseCase(event.taskId);
+      final latest = _latest(current);
       final success = res['success'] as bool? ?? false;
       if (!success) {
         final msg = res['error'] as String? ?? 'Failed to delete task';
         emit(KanbanErrorActionState(msg));
-        emit(current.copyWith(isActionLoading: false));
+        emit(latest.copyWith(isActionLoading: false));
         return;
       }
-      final newColumns = current.columns.map((c) {
+      final newColumns = latest.columns.map((c) {
         if (c.id != event.columnId) return c;
         final createdByMe = event.section == KanbanSection.createdByMe
             ? c.createdByMe.where((t) => t.id != event.taskId).toList()
@@ -139,10 +141,10 @@ extension KanbanTaskHandlers on KanbanBloc {
       }).toList();
       _getTaskDetailUseCase.clear(event.taskId);
       emit(KanbanSuccessActionState('Task deleted successfully'));
-      emit(current.copyWith(columns: newColumns, isActionLoading: false));
+      emit(latest.copyWith(columns: newColumns, isActionLoading: false));
     } catch (e) {
       emit(KanbanErrorActionState('Failed to delete task'));
-      emit(current.copyWith(isActionLoading: false));
+      emit(_latest(current).copyWith(isActionLoading: false));
     }
   }
 
@@ -233,14 +235,14 @@ extension KanbanTaskHandlers on KanbanBloc {
         taskId: event.taskId,
         priority: event.priority,
       );
+      final latest = _latest(current);
       final newColumns = KanbanStateHelper.updateTaskInState(
-          current.columns,
+          latest.columns,
           event.columnId,
           event.section,
           event.taskId,
           (t) => t.copyWith(priority: event.priority));
-      final next =
-          current.copyWith(columns: newColumns, isActionLoading: false);
+      final next = latest.copyWith(columns: newColumns, isActionLoading: false);
       _patchTaskCache(
         event.taskId,
         (t) => t.copyWith(priority: event.priority),
@@ -248,7 +250,7 @@ extension KanbanTaskHandlers on KanbanBloc {
       emit(next);
     } catch (e) {
       emit(KanbanErrorActionState('Failed to update priority'));
-      emit(current.copyWith(isActionLoading: false));
+      emit(_latest(current).copyWith(isActionLoading: false));
     }
   }
 
@@ -261,13 +263,14 @@ extension KanbanTaskHandlers on KanbanBloc {
         taskId: event.taskId,
         description: event.description,
       );
+      final latest = _latest(current);
       final newColumns = KanbanStateHelper.updateTaskInState(
-          current.columns,
+          latest.columns,
           event.columnId,
           event.section,
           event.taskId,
           (t) => t.copyWith(description: event.description));
-      final next = current.copyWith(columns: newColumns);
+      final next = latest.copyWith(columns: newColumns);
       _patchTaskCache(
         event.taskId,
         (t) => t.copyWith(description: event.description),
@@ -275,7 +278,7 @@ extension KanbanTaskHandlers on KanbanBloc {
       emit(next);
     } catch (e) {
       emit(KanbanErrorActionState('Failed to update description'));
-      emit(current);
+      emit(_latest(current));
     }
   }
 
@@ -361,14 +364,14 @@ extension KanbanTaskHandlers on KanbanBloc {
         currentAssignees: currentAssignees,
         newAssignees: newAssignees,
       );
+      final latest = _latest(current);
       final newColumns = KanbanStateHelper.updateTaskInState(
-          current.columns,
+          latest.columns,
           event.columnId,
           event.section,
           event.taskId,
           (t) => t.copyWith(assignees: newAssignees));
-      final next =
-          current.copyWith(columns: newColumns, isActionLoading: false);
+      final next = latest.copyWith(columns: newColumns, isActionLoading: false);
       _patchTaskCache(
         event.taskId,
         (t) => t.copyWith(assignees: newAssignees),
@@ -376,7 +379,7 @@ extension KanbanTaskHandlers on KanbanBloc {
       emit(next);
     } catch (e) {
       emit(KanbanErrorActionState('Failed to update assignees'));
-      emit(current.copyWith(isActionLoading: false));
+      emit(_latest(current).copyWith(isActionLoading: false));
     }
   }
 }

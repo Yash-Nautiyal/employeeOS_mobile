@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../domain/index.dart' show JobApplication, JobPosting;
-import '../../../../domain/job_application/application_db_values.dart'
-    show ApplicationDbStatus, ApplicationStatusActions;
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 /// Filter + sort state for the job applications list (kept out of the page widget).
 class JobApplicationFilterCriteria {

@@ -77,11 +77,16 @@ final class CreateConversationEvent extends ChatEvent {
   final String? firstMessageText;
   final List<File>? attachments;
 
+  /// Called once the request settles (success or failure); attachments have
+  /// been read by then.
+  final void Function()? onDone;
+
   const CreateConversationEvent({
     required this.participantIds,
     required this.authorId,
     this.firstMessageText,
     this.attachments,
+    this.onDone,
   });
 
   @override
@@ -96,12 +101,17 @@ final class SendMessageEvent extends ChatEvent {
   final String? replyTo;
   final List<File>? attachments;
 
+  /// Called once the send settles (success or failure); attachments have
+  /// been read by then.
+  final void Function()? onDone;
+
   const SendMessageEvent({
     required this.conversationId,
     required this.authorId,
     this.text,
     this.replyTo,
     this.attachments,
+    this.onDone,
   });
 
   @override

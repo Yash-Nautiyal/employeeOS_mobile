@@ -1,22 +1,57 @@
 import 'package:dotted_border/dotted_border.dart';
-import 'package:employeeos/core/index.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../index.dart' show PickedFile;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 class UploadFilesDialog extends StatefulWidget {
+  /// The datasource reads each file fully into memory, so cap the size.
+  static const maxFileBytes = ShareLimits.maxFileBytes;
+
   final Future<void> Function(List<PickedFile>) onUpload;
-  const UploadFilesDialog({super.key, required this.onUpload});
+
+  /// Files to show already selected (e.g. shared from another app).
+  final List<PlatformFile> initialFiles;
+
+  /// File names already in the target folder. Storage rejects a second file
+  /// with the same name, so these are flagged before uploading.
+  final Set<String> existingNames;
+
+  const UploadFilesDialog({
+    super.key,
+    required this.onUpload,
+    this.initialFiles = const [],
+    this.existingNames = const {},
+  });
 
   @override
   State<UploadFilesDialog> createState() => _UploadFilesDialogState();
 }
 
 class _UploadFilesDialogState extends State<UploadFilesDialog> {
-  final List<PlatformFile> _selectedFiles = [];
+  late final List<PlatformFile> _selectedFiles = [...widget.initialFiles];
   bool _isUploading = false;
+
+  /// Why [f] can't be uploaded, or null if it's fine.
+  String? _issueFor(PlatformFile f) {
+    if (f.size > UploadFilesDialog.maxFileBytes) {
+      return 'Too large. Max ${ShareLimits.maxFileLabel} per file';
+    }
+    if (widget.existingNames.contains(f.name)) {
+      return 'A file with this name is already here';
+    }
+    if (_selectedFiles.where((o) => o.name == f.name).length > 1) {
+      return 'Same name as another selected file';
+    }
+    return null;
+  }
+
+  bool get _canUpload =>
+      _selectedFiles.isNotEmpty &&
+      !_isUploading &&
+      _selectedFiles.every((f) => _issueFor(f) == null);
 
   Future<void> _pickFiles() async {
     final result = await FilePicker.platform.pickFiles(
@@ -40,7 +75,7 @@ class _UploadFilesDialogState extends State<UploadFilesDialog> {
   }
 
   Future<void> _upload() async {
-    if (_selectedFiles.isEmpty || _isUploading) return;
+    if (!_canUpload) return;
     final picked = _selectedFiles
         .map(
           (f) => PickedFile(
@@ -156,6 +191,7 @@ class _UploadFilesDialogState extends State<UploadFilesDialog> {
           size: f.size,
           theme: theme,
           fileType: _extension(f.name),
+          issue: _issueFor(f),
           onRemove: () => _removeFile(index),
         );
       },
@@ -239,7 +275,7 @@ class _UploadFilesDialogState extends State<UploadFilesDialog> {
                   )
                 else ...[
                   Flexible(child: _buildDropper(theme, isLandscape)),
-                  if (_selectedFiles.isNotEmpty && !wideScreen) ...[
+                  if (_selectedFiles.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     _buildFileList(theme),
                   ],
@@ -257,13 +293,11 @@ class _UploadFilesDialogState extends State<UploadFilesDialog> {
                       ),
                     if (_selectedFiles.isNotEmpty) const SizedBox(width: 8),
                     CustomTextButton(
-                      backgroundColor: _selectedFiles.isEmpty || _isUploading
+                      backgroundColor: !_canUpload
                           ? theme.disabledColor.withValues(alpha: 0.3)
                           : theme.colorScheme.tertiary,
                       padding: 0,
-                      onClick: () => (_selectedFiles.isEmpty || _isUploading)
-                          ? null
-                          : _upload(),
+                      onClick: () => _canUpload ? _upload() : null,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -289,7 +323,7 @@ class _UploadFilesDialogState extends State<UploadFilesDialog> {
                           Text(
                             _isUploading ? 'Uploading...' : 'Upload',
                             style: theme.textTheme.labelLarge?.copyWith(
-                              color: _selectedFiles.isEmpty || _isUploading
+                              color: !_canUpload
                                   ? theme.dividerColor
                                   : theme.colorScheme.onPrimary,
                             ),
@@ -314,6 +348,7 @@ class _FileRow extends StatelessWidget {
   final ThemeData theme;
   final VoidCallback onRemove;
   final String fileType;
+  final String? issue;
 
   const _FileRow({
     required this.name,
@@ -321,6 +356,7 @@ class _FileRow extends StatelessWidget {
     required this.theme,
     required this.onRemove,
     required this.fileType,
+    this.issue,
   });
 
   @override
@@ -330,7 +366,9 @@ class _FileRow extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: theme.dividerColor.withValues(alpha: 0.5),
+          color: issue != null
+              ? theme.colorScheme.error
+              : theme.dividerColor.withValues(alpha: 0.5),
         ),
       ),
       child: Row(
@@ -356,6 +394,13 @@ class _FileRow extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                if (issue != null)
+                  Text(
+                    issue!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
               ],
             ),
           ),

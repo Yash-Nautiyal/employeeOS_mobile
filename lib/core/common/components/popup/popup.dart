@@ -1,6 +1,6 @@
-import 'package:employeeos/core/common/components/popup/responsive_popup.dart';
-import 'package:employeeos/core/common/components/popup/responsive_popup_container.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class Popup extends StatefulWidget {
   final GlobalKey popupAnchorKey;

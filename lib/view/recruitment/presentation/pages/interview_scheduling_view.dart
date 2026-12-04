@@ -1,27 +1,10 @@
-import 'package:employeeos/core/common/components/ui/custom_toast.dart';
-import 'package:employeeos/core/common/components/empty/empty_content.dart';
-import 'package:employeeos/core/index.dart'
-    show CustomBreadCrumbs, UserInfoService, showRightSideTaskDetails;
-import 'package:employeeos/core/user/user_info_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:toastification/toastification.dart';
 
-import '../../domain/interview_scheduling/entities/interview_enums.dart';
-import '../../domain/interview_scheduling/entities/interview_schedule_details.dart';
-import '../bloc/interview_scheduling/interview_scheduling_bloc.dart';
-import '../widget/index.dart'
-    show
-        ActionHeader,
-        CandidateTabs,
-        CandidatesTable,
-        InterviewFilterPanel,
-        InterviewRoundsTab;
-// import '../utils/interview_calendar_event_copy.dart';
-// import '../utils/calendar/open_google_calendar.dart';
-import '../widget/interview_scheduling/dialogs/schedule_interview_dialogs.dart';
-import '../widget/interview_scheduling/interview_scheduling_injection.dart';
-import '../widget/interview_scheduling/table/interview_table_action_tools.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/index.dart';
 
 class InterviewSchedulingView extends StatefulWidget {
   const InterviewSchedulingView({super.key});

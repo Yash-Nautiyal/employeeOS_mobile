@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import 'interview_enums.dart';
+import 'package:employeeos/view/recruitment/domain/interview_scheduling/entities/interview_enums.dart';
 
 class InterviewCandidate extends Equatable {
   final String id;

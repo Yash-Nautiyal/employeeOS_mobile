@@ -2,14 +2,13 @@ import 'dart:async';
 
 import 'package:avatar_stack/animated_avatar_stack.dart';
 import 'package:avatar_stack/positions.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:employeeos/view/chat/domain/entities/conversation.dart';
-import 'package:employeeos/view/chat/presentation/widget/appbar/appbar_seach_field.dart';
-import 'package:flutter/material.dart';
 import 'package:badges/badges.dart' as badges;
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../domain/entities/participant.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
+import 'package:employeeos/view/chat/presentation/widget/appbar/appbar_seach_field.dart';
 
 class ChatAppBar extends StatefulWidget {
   final ThemeData theme;

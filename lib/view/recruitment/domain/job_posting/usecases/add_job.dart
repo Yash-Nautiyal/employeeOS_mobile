@@ -1,5 +1,4 @@
-import '../entities/job_posting.dart';
-import '../repositories/job_posting_repository.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 class AddJob {
   final JobPostingRepository repository;

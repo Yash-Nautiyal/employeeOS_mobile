@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/index.dart' show formatDate;
+import 'package:employeeos/core/index.dart';
 
 class DateSelectorButton extends StatelessWidget {
   final String label;

@@ -1,26 +1,12 @@
 import 'dart:async';
 
-import 'package:employeeos/core/common/components/ui/custom_toast.dart';
-import 'package:employeeos/core/common/components/empty/empty_content.dart';
-import 'package:employeeos/core/index.dart'
-    show CustomBreadCrumbs, CustomTextButton;
-import 'package:employeeos/core/network/remote_data_exception.dart';
-import 'package:employeeos/view/recruitment/domain/index.dart' show JobPosting;
-import 'package:toastification/toastification.dart';
-import '../bloc/job_application/job_application_bloc.dart';
-import 'package:employeeos/view/recruitment/presentation/widget/index.dart'
-    show JobApplicationCard;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:toastification/toastification.dart';
 
-import '../utils/filter/logic/job_application_filter_logic.dart';
-import '../utils/job_applications_list_query_mapper.dart';
-import '../utils/filter/ui/recruitment_filter_side_panel.dart';
-import '../widget/injection/job_posting_injection.dart';
-import '../widget/job_application/job_application_injection.dart'
-    show JobApplicationInjection;
-import '../widget/job_application/job_applications_pagination_bar.dart';
-import '../widget/job_posting/components/filter/recruitment_list_filter_bar.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/index.dart';
 
 class JobApplicationView extends StatefulWidget {
   const JobApplicationView({super.key});

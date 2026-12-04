@@ -1,7 +1,5 @@
-import 'package:employeeos/view/filemanager/domain/entities/files_models.dart'
-    show FolderEntity;
-
-import 'filemanager_file_model.dart';
+import 'package:employeeos/view/filemanager/data/models/filemanager_file_model.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 /// Data-layer model for a folder + its files as returned from RPC/queries.
 /// Converts to domain [FolderEntity] via [toEntity].

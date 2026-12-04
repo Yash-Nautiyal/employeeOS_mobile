@@ -1,12 +1,11 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:employeeos/core/index.dart' show UserInfoService;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../domain/entities/files_models.dart';
-import '../models/filemanager_file_model.dart';
-import '../models/filemanager_folder_model.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/data/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 class FilemanagerRemoteDatasource {
   FilemanagerRemoteDatasource({UserInfoService? userInfoService})

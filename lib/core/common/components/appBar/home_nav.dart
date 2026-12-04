@@ -2,13 +2,11 @@
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:employeeos/core/auth/bloc/auth_bloc.dart';
-import 'package:employeeos/core/common/components/ui/custom_bagde.dart';
-import 'package:employeeos/core/common/components/header/profile/profile.dart';
-import 'package:employeeos/core/common/components/header/settings/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class HomeNav extends StatefulWidget implements PreferredSizeWidget {
   final ThemeData theme;
@@ -74,6 +72,7 @@ class _HomeNavState extends State<HomeNav> with TickerProviderStateMixin {
         (ModalRoute.of(context)?.isFirst == false) && !widget.dashboardPage;
 
     return AppBar(
+      systemOverlayStyle: systemOverlayStyleFor(widget.theme.brightness),
       surfaceTintColor: Colors.transparent,
       leading: widget.dashboardPage
           ? Builder(

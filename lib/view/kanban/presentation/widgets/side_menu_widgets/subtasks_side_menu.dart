@@ -1,10 +1,10 @@
-import 'package:employeeos/core/index.dart'
-    show CustomTextButton, CustomTextfield;
-import 'package:employeeos/view/kanban/domain/modals/kanban_modal.dart';
-import 'package:employeeos/view/kanban/presentation/bloc/kanban_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/kanban/domain/index.dart';
+import 'package:employeeos/view/kanban/presentation/bloc/kanban_bloc.dart';
 
 class SubtasksSideMenu extends StatelessWidget {
   final String taskId;

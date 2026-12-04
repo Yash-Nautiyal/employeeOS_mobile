@@ -2,8 +2,9 @@
 
 import 'dart:ui';
 
-import 'package:employeeos/core/theme/app_pallete.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/theme/app_pallete.dart';
 
 class SlideDialog extends StatefulWidget {
   final ThemeData theme;

@@ -1,7 +1,4 @@
-import 'package:employeeos/core/auth/data/auth_repository.dart';
-import 'package:employeeos/core/common/actions/date_time_actions.dart';
-
-import 'user_info_service.dart';
+import 'package:employeeos/core/index.dart';
 
 /// Creates an auth user and a matching [user_info] row (admin/HR flows).
 class UserCreationService {

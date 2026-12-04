@@ -1,13 +1,9 @@
-//domain
-//domain/repositories
-export 'repositories/filemanager_repository.dart';
-export 'repositories/filter_repository.dart';
-
-//domain/entities
 export 'entities/files_models.dart';
 export 'entities/filter_models.dart';
 
-//domain/usecases
+export 'repositories/filemanager_repository.dart';
+export 'repositories/filter_repository.dart';
+
 export 'usecases/add_share_participant_usecase.dart';
 export 'usecases/add_tag_usecase.dart';
 export 'usecases/create_folder_usecase.dart';

@@ -9,8 +9,9 @@ extension KanbanColumnHandlers on KanbanBloc {
     emit(current.copyWith(isActionLoading: true));
     try {
       final res = await _createColumnUseCase(event.title.trim());
+      final latest = _latest(current);
       final id = res['id'] as String? ?? res['id'].toString();
-      final position = res['position'] as int? ?? current.columns.length;
+      final position = res['position'] as int? ?? latest.columns.length;
       final newColumn = KanbanColumn(
         id: id,
         title: event.title.trim(),
@@ -18,13 +19,13 @@ extension KanbanColumnHandlers on KanbanBloc {
         createdByMe: const [],
         assignedToMe: const [],
       );
-      final newColumns = List<KanbanColumn>.from(current.columns)
+      final newColumns = List<KanbanColumn>.from(latest.columns)
         ..add(newColumn);
       newColumns.sort((a, b) => a.position.compareTo(b.position));
-      emit(current.copyWith(columns: newColumns, isActionLoading: false));
+      emit(latest.copyWith(columns: newColumns, isActionLoading: false));
     } catch (e) {
       emit(KanbanErrorActionState('Failed to add column'));
-      emit(current.copyWith(isActionLoading: false));
+      emit(_latest(current).copyWith(isActionLoading: false));
     }
   }
 
@@ -40,7 +41,8 @@ extension KanbanColumnHandlers on KanbanBloc {
         columnId: event.columnId,
         newTitle: event.newTitle,
       );
-      final newColumns = current.columns.map((c) {
+      final latest = _latest(current);
+      final newColumns = latest.columns.map((c) {
         if (c.id != event.columnId) return c;
         return KanbanColumn(
             id: c.id,
@@ -49,10 +51,10 @@ extension KanbanColumnHandlers on KanbanBloc {
             createdByMe: c.createdByMe,
             assignedToMe: c.assignedToMe);
       }).toList();
-      emit(current.copyWith(columns: newColumns, isActionLoading: false));
+      emit(latest.copyWith(columns: newColumns, isActionLoading: false));
     } catch (e) {
       emit(KanbanErrorActionState('Failed to rename column'));
-      emit(current.copyWith(isActionLoading: false));
+      emit(_latest(current).copyWith(isActionLoading: false));
     }
   }
 
@@ -65,12 +67,13 @@ extension KanbanColumnHandlers on KanbanBloc {
     emit(current.copyWith(isActionLoading: true));
     try {
       await _deleteColumnUseCase(event.columnId);
+      final latest = _latest(current);
       final newColumns =
-          current.columns.where((c) => c.id != event.columnId).toList();
-      emit(current.copyWith(columns: newColumns, isActionLoading: false));
+          latest.columns.where((c) => c.id != event.columnId).toList();
+      emit(latest.copyWith(columns: newColumns, isActionLoading: false));
     } catch (e) {
       emit(KanbanErrorActionState('Failed to delete column'));
-      emit(current.copyWith(isActionLoading: false));
+      emit(_latest(current).copyWith(isActionLoading: false));
     }
   }
 
@@ -84,7 +87,8 @@ extension KanbanColumnHandlers on KanbanBloc {
     emit(current.copyWith(isActionLoading: true));
     try {
       await _clearColumnUseCase(event.columnId);
-      final newColumns = current.columns.map((c) {
+      final latest = _latest(current);
+      final newColumns = latest.columns.map((c) {
         if (c.id != event.columnId) return c;
         return KanbanColumn(
             id: c.id,
@@ -93,10 +97,10 @@ extension KanbanColumnHandlers on KanbanBloc {
             createdByMe: const [],
             assignedToMe: c.assignedToMe);
       }).toList();
-      emit(current.copyWith(columns: newColumns, isActionLoading: false));
+      emit(latest.copyWith(columns: newColumns, isActionLoading: false));
     } catch (e) {
       emit(KanbanErrorActionState('Failed to clear column'));
-      emit(current.copyWith(isActionLoading: false));
+      emit(_latest(current).copyWith(isActionLoading: false));
     }
   }
 }

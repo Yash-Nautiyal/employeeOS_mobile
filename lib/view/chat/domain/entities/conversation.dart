@@ -1,5 +1,4 @@
-import 'chat_message.dart';
-import 'participant.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 enum ConversationType { oneToOne, group }
 

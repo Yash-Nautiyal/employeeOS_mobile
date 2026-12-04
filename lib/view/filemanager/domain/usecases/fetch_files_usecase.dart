@@ -1,4 +1,4 @@
-import '../index.dart' show FilemanagerRepository, FilemanagerItem;
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 class FetchFilesUsecase {
   final FilemanagerRepository repository;

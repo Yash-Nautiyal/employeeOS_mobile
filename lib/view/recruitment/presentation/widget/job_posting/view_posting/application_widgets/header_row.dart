@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'checkbox.dart';
+
+import 'package:employeeos/view/recruitment/presentation/widget/job_posting/view_posting/application_widgets/checkbox.dart';
 
 class HeaderRow extends StatelessWidget {
   const HeaderRow({

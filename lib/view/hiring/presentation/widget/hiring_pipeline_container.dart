@@ -1,7 +1,8 @@
-import 'package:employeeos/core/theme/app_pallete.dart';
-import 'package:employeeos/view/hiring/domain/entities/hiring_model.dart';
-import 'package:employeeos/view/hiring/presentation/widget/hiring_pipeline_metric.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/hiring/domain/index.dart';
+import 'package:employeeos/view/hiring/presentation/widget/hiring_pipeline_metric.dart';
 
 double _safeProgress(int numerator, int denominator) {
   if (denominator <= 0) return 0;

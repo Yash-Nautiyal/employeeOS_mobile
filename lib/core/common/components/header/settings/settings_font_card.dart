@@ -1,6 +1,7 @@
-import 'package:employeeos/core/theme/app_typography.dart' show Fonts;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/core/theme/app_typography.dart';
 
 class SettingsFontCard extends StatelessWidget {
   final ThemeData theme;

@@ -1,11 +1,10 @@
 import 'dart:io';
-import 'package:dartz/dartz.dart';
-import 'package:employeeos/core/error/failures.dart';
 
-import '../../domain/entities/conversation.dart';
-import '../../domain/entities/participant.dart';
-import '../../domain/repositories/chat_repository.dart';
-import '../datasources/chat_remote_datasource.dart';
+import 'package:dartz/dartz.dart';
+
+import 'package:employeeos/core/error/index.dart';
+import 'package:employeeos/view/chat/data/datasources/chat_remote_datasource.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 class ChatRepositoryImpl implements ChatRepository {
   final ChatRemoteDataSource remoteDataSource;

@@ -1,14 +1,7 @@
-import 'package:employeeos/core/common/components/dialog/slide_dialog.dart'
-    show SlideDialog;
-import 'package:employeeos/core/common/components/header/settings/settings_font_card.dart';
-import 'package:employeeos/core/common/components/header/settings/settings_preset_card.dart';
-import 'package:employeeos/core/common/components/header/settings/settings_switch.dart';
-import 'package:employeeos/core/theme/app_pallete.dart' show AppPallete;
-import 'package:employeeos/core/theme/app_typography.dart' show AppTypography;
-import 'package:employeeos/core/theme/bloc/theme_bloc.dart'
-    show ChangeFontEvent, ChangePresetEvent, ThemeBloc, ToggleBrightnessEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class SettingsDialog extends StatelessWidget {
   const SettingsDialog({super.key});

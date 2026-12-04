@@ -1,7 +1,8 @@
-import 'package:employeeos/core/index.dart' show CustomTextfield;
-import 'package:employeeos/view/filemanager/index.dart' show FileRole, FileTag;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 class SideMenuTagSection extends StatefulWidget {
   const SideMenuTagSection({

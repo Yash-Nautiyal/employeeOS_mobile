@@ -3,16 +3,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../../core/index.dart'
-    show
-        AppPallete,
-        EmptyContent,
-        formatFileSize,
-        getFileIcon,
-        showRightSideTaskDetails;
-import '../../../index.dart'
-    show FileEntity, FileItem, FilemanagerBloc, FileManagerSideMenu;
-import '../favorite_star_button.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/index.dart';
 
 class FavoritesSection extends StatefulWidget {
   final List<FileEntity> favorites;

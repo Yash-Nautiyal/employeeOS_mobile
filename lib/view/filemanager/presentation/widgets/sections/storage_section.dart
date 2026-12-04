@@ -1,7 +1,8 @@
-import 'package:employeeos/core/theme/app_pallete.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:syncfusion_flutter_gauges/gauges.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class StorageSection extends StatefulWidget {
   final ThemeData theme;

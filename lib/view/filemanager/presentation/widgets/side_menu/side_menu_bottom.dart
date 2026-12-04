@@ -1,8 +1,9 @@
 import 'dart:ui';
 
-import 'package:employeeos/core/index.dart' show AppPallete, CustomTextButton;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class SideMenuBottom extends StatelessWidget {
   final ThemeData theme;

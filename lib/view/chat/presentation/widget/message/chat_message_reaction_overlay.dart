@@ -1,9 +1,10 @@
 import 'dart:ui';
 
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
-import 'package:employeeos/core/theme/app_pallete.dart';
 import 'package:flutter/foundation.dart' as foundation;
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class ChatMessageReactionsOverlay extends StatefulWidget {
   const ChatMessageReactionsOverlay({

@@ -1,7 +1,7 @@
-import 'package:employeeos/core/common/components/ui/custom_textbutton.dart';
-import 'package:employeeos/core/common/components/ui/custom_textfield.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class UserAccountSocialLinks extends StatelessWidget {
   final ThemeData theme;

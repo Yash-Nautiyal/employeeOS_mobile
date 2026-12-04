@@ -1,4 +1,4 @@
-import 'reaction.dart';
+import 'package:employeeos/view/chat/domain/entities/reaction.dart';
 
 enum MessageType {
   text,
@@ -187,3 +187,10 @@ class SystemMessage extends ChatMessage {
 //         height: (json['height'] as num).toDouble(),
 //       );
 // }
+
+extension ChatMessageIdBridge on ChatMessage {
+  /// Automatically strips UI suffixes (-text, -att-0) to return the pure Database UUID
+  String get dbId {
+    return id.replaceAll(RegExp(r'(-text|-att-\d+)$'), '');
+  }
+}

@@ -1,8 +1,7 @@
-import 'package:employeeos/core/common/components/appBar/home_nav.dart';
-import 'package:employeeos/core/routing/app_routes.dart';
-import 'package:employeeos/view/home/presentation/widgets/home_hero.dart';
-import 'package:employeeos/view/home/presentation/widgets/home_minimal.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/home/presentation/index.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});

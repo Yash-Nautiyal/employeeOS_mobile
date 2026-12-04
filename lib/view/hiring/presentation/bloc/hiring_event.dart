@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:employeeos/view/hiring/domain/entities/hiring_model.dart';
+
+import 'package:employeeos/view/hiring/domain/index.dart';
 
 abstract class HiringEvent extends Equatable {
   const HiringEvent();

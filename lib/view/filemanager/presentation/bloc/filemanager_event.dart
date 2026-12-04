@@ -39,10 +39,13 @@ final class UploadFileEvent extends FilemanagerEvent {
 final class UploadFilesEvent extends FilemanagerEvent {
   final List<PickedFile> pickedFiles;
 
-  const UploadFilesEvent(this.pickedFiles);
+  /// Target folder; null uploads to the root.
+  final String? folderId;
+
+  const UploadFilesEvent(this.pickedFiles, {this.folderId});
 
   @override
-  List<Object> get props => [pickedFiles];
+  List<Object> get props => [pickedFiles, folderId ?? ''];
 }
 
 // final class UpdateTagsEvent extends FilemanagerEvent {

@@ -1,8 +1,6 @@
-import 'package:employeeos/core/common/actions/user_actions.dart';
-import 'package:employeeos/core/user/user_info_entity.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/user/user_info_index.dart';
+import 'package:employeeos/core/index.dart';
 
 class UserCardsGridCard extends StatelessWidget {
   final ThemeData theme;

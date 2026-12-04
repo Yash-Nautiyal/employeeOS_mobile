@@ -36,6 +36,8 @@ class AuthRepository {
       );
     } on AuthException catch (e) {
       throw AuthFailure(e.message);
+    } on AuthFailure {
+      rethrow;
     } catch (_) {
       throw AuthFailure('Sign-in failed. Please try again.');
     }
@@ -75,6 +77,8 @@ class AuthRepository {
       );
     } on AuthException catch (e) {
       throw AuthFailure(e.message);
+    } on AuthFailure {
+      rethrow;
     } catch (_) {
       throw AuthFailure('Sign-up failed. Please try again.');
     }
@@ -138,8 +142,9 @@ class AuthRepository {
         'Sign-up timed out. Please check your connection and try again.',
       );
     } on AuthException catch (e) {
-      print('AuthException: ${e.message}');
       throw AuthFailure(e.message);
+    } on AuthFailure {
+      rethrow;
     } catch (_) {
       throw AuthFailure('Sign-up failed. Please try again.');
     }

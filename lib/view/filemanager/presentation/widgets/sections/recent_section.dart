@@ -1,31 +1,12 @@
-import 'package:employeeos/core/common/components/popup/popup.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:toastification/toastification.dart';
 
-import 'package:employeeos/core/index.dart'
-    show
-        CustomDivider,
-        DestructivePopupItem,
-        PopupPreferredPosition,
-        ResponsivePopupController,
-        ResponsivePopupItem,
-        formatFileSize,
-        getFileIcon,
-        showCustomToast,
-        showRightSideTaskDetails;
-import 'package:employeeos/view/filemanager/index.dart'
-    show
-        FileEntity,
-        FileItem,
-        FileManagerSideMenu,
-        FileRole,
-        FilemanagerBloc,
-        ShareFileDialogRunner,
-        SharedUser,
-        DeleteConfirmDialog;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/index.dart';
 
 class RecentSection extends StatefulWidget {
   final ThemeData theme;

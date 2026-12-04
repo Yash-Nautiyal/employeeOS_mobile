@@ -1,15 +1,8 @@
-import 'package:employeeos/core/common/actions/file_actions.dart';
-import 'package:employeeos/core/common/components/popup/popup.dart';
-import 'package:employeeos/core/common/components/ui/custom_divider.dart';
-import 'package:employeeos/core/index.dart'
-    show
-        PopupPreferredPosition,
-        ResponsivePopupController,
-        ResponsivePopupItem,
-        SelectivePopupItem;
-import 'package:employeeos/view/filemanager/domain/entities/files_models.dart'
-    show SharedUser, UserPermission;
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/utils/format_user_permission.dart';
 
 class SideMenuPopup extends StatefulWidget {
   const SideMenuPopup(

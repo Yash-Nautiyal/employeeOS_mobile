@@ -1,0 +1,4 @@
+// Pulls FLUTTER_BUILD_NAME / FLUTTER_BUILD_NUMBER from the Flutter build so the
+// extension's version always matches the app's (App Store requires this).
+// Generated.xcconfig is created by `flutter pub get` / `flutter build`.
+#include? "../Flutter/Generated.xcconfig"

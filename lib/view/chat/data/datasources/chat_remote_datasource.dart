@@ -1,14 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:employeeos/core/index.dart' show UserInfoService;
 import 'package:mime/mime.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:path/path.dart' as path;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../domain/entities/participant.dart'
-    show Participant, ParticipantStatus;
-import '../models/conversation_model.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/data/models/conversation_model.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 abstract class ChatRemoteDataSource {
   Future<List<ConversationModel>> getConversations(String userId);

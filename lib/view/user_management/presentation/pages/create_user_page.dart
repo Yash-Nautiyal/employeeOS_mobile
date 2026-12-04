@@ -1,13 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:employeeos/core/common/components/ui/custom_bread_crumbs.dart';
-import 'package:employeeos/core/common/components/ui/custom_toast.dart';
-import 'package:employeeos/core/user/user_info_service.dart';
-import 'package:employeeos/core/user/user_role.dart';
-import 'package:employeeos/view/user_management/presentation/widgets/user_account_general.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:toastification/toastification.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/user_management/presentation/widgets/user_account_general.dart';
 
 class CreateUserPage extends StatefulWidget {
   const CreateUserPage({super.key});

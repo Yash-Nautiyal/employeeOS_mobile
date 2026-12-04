@@ -1,6 +1,7 @@
-import 'package:employeeos/core/common/components/ui/custom_textfield.dart';
-import 'package:employeeos/view/filemanager/presentation/controllers/filter_controller.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/presentation/controllers/filter_controller.dart';
 
 /// UI component for search filtering
 /// This component is now purely UI-focused and uses the controller for state management

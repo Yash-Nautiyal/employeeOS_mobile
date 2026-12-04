@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../index.dart'
-    show FileItem, FileManagerFilterState, FileTypeFilter, FilemanagerItem;
+
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 /// Service class for handling file/folder filtering logic.
 class FileFilterService {

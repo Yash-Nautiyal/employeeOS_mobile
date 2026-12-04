@@ -1,11 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:employeeos/view/kanban/presentation/index.dart'
-    show ActionButton, AttachmentOwnerAvatar;
 import 'package:flutter/material.dart';
-import 'package:employeeos/core/index.dart'
-    show CustomExpansionTile, showCustomImageViewer;
-import 'package:employeeos/view/kanban/domain/index.dart' show KanbanAttachment;
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/kanban/domain/index.dart';
+import 'package:employeeos/view/kanban/presentation/widgets/side_menu_widgets/attachment_widgets/action_button.dart';
 
 class KanbanImageAttachmentsTile extends StatelessWidget {
   final ThemeData theme;

@@ -1,14 +1,7 @@
-import 'package:employeeos/view/filemanager/index.dart'
-    show FilterControllerProvider;
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/index.dart'
-    show
-        PopupPreferredPosition,
-        ResponsivePopupContainer,
-        ResponsivePopupController;
-import 'filter_type/filter_content.dart';
-import 'filter_type/trigger.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/presentation/index.dart';
 
 class FilterFileTypeWidget extends StatefulWidget {
   final GlobalKey anchorKey;

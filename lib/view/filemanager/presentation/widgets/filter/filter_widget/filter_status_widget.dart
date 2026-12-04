@@ -1,9 +1,9 @@
 import 'package:dotted_border/dotted_border.dart';
-import 'package:employeeos/view/filemanager/domain/entities/filter_models.dart'
-    show FileManagerFilterState;
-import 'package:employeeos/view/filemanager/presentation/controllers/filter_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/controllers/filter_controller.dart';
 
 /// Widget to display active filter status and allow clearing them
 class FilterStatusWidget extends StatelessWidget {

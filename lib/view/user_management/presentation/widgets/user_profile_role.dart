@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../core/index.dart' show UserRole;
+import 'package:employeeos/core/index.dart';
 
 class UserProfileRole extends StatelessWidget {
   final ThemeData theme;

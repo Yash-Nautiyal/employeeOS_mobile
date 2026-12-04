@@ -1,7 +1,8 @@
-import 'package:employeeos/view/filemanager/domain/entities/filter_models.dart';
-import 'package:employeeos/view/filemanager/presentation/controllers/filter_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/controllers/filter_controller.dart';
 
 /// UI component for view type toggling
 /// This component is now purely UI-focused and uses the controller for state management

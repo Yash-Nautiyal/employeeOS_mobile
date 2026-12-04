@@ -1,14 +1,10 @@
-import 'package:employeeos/core/index.dart'
-    show EmptyContent, formatFileSize, getFileIcon, showRightSideTaskDetails;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
-import 'package:employeeos/core/theme/app_pallete.dart' show AppPallete;
-
-import '../../../domain/index.dart' show FileEntity, FileItem;
-import '../../index.dart'
-    show FavoriteStarButton, FileManagerSideMenu, FilemanagerBloc;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/index.dart';
 
 class AllFavoritesSection extends StatelessWidget {
   const AllFavoritesSection({

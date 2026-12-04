@@ -1,11 +1,8 @@
-import 'package:employeeos/core/network/remote_data_exception.dart';
-import 'package:employeeos/view/hiring/domain/entities/hiring_model.dart';
-import 'package:employeeos/view/hiring/domain/usecases/get_hiring_dashboard.dart';
-import 'package:employeeos/view/hiring/domain/usecases/get_hiring_hr_options.dart';
-import 'package:employeeos/view/hiring/domain/usecases/get_hiring_job_options.dart';
-import 'package:employeeos/view/hiring/presentation/bloc/hiring_event.dart';
-import 'package:employeeos/view/hiring/presentation/bloc/hiring_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/hiring/domain/index.dart';
+import 'package:employeeos/view/hiring/presentation/index.dart';
 
 class HiringBloc extends Bloc<HiringEvent, HiringState> {
   HiringBloc({
@@ -26,6 +23,10 @@ class HiringBloc extends Bloc<HiringEvent, HiringState> {
   final GetHiringJobOptions _getHiringJobOptions;
   final GetHiringHrOptions _getHiringHrOptions;
 
+  /// Bumped per dashboard request; responses from older requests are dropped
+  /// so a slow previous filter can't overwrite the current one.
+  int _dashboardRequest = 0;
+
   static String _messageFor(Object error) {
     if (error is RemoteDataException) return error.message;
     return error.toString();
@@ -36,6 +37,7 @@ class HiringBloc extends Bloc<HiringEvent, HiringState> {
     Emitter<HiringState> emit,
   ) async {
     emit(state.copyWith(status: HiringStatus.loading));
+    final request = ++_dashboardRequest;
     try {
       final results = await Future.wait([
         _getHiringDashboard(state.filters),
@@ -43,6 +45,15 @@ class HiringBloc extends Bloc<HiringEvent, HiringState> {
         _getHiringJobOptions(),
         _getHiringHrOptions(),
       ]);
+      if (request != _dashboardRequest) {
+        // A filter change superseded this load; keep only the dropdown data.
+        emit(state.copyWith(
+          allJobPipelines: (results[1] as HiringDashboardModel).perJobPipelines,
+          jobOptions: results[2] as List<JobOption>,
+          hrOptions: results[3] as List<HrOption>,
+        ));
+        return;
+      }
       emit(state.copyWith(
         status: HiringStatus.success,
         dashboard: results[0] as HiringDashboardModel,
@@ -53,6 +64,7 @@ class HiringBloc extends Bloc<HiringEvent, HiringState> {
         hasCompletedLoad: true,
       ));
     } catch (e) {
+      if (request != _dashboardRequest) return;
       emit(state.copyWith(
         status: HiringStatus.failure,
         errorMessage: () => _messageFor(e),
@@ -66,8 +78,10 @@ class HiringBloc extends Bloc<HiringEvent, HiringState> {
     Emitter<HiringState> emit,
   ) async {
     emit(state.copyWith(status: HiringStatus.loading, filters: event.filters));
+    final request = ++_dashboardRequest;
     try {
       final dashboard = await _getHiringDashboard(event.filters);
+      if (request != _dashboardRequest) return;
       emit(state.copyWith(
         status: HiringStatus.success,
         dashboard: dashboard,
@@ -75,6 +89,7 @@ class HiringBloc extends Bloc<HiringEvent, HiringState> {
         hasCompletedLoad: true,
       ));
     } catch (e) {
+      if (request != _dashboardRequest) return;
       emit(state.copyWith(
         status: HiringStatus.failure,
         errorMessage: () => _messageFor(e),
@@ -91,8 +106,10 @@ class HiringBloc extends Bloc<HiringEvent, HiringState> {
       status: HiringStatus.loading,
       filters: HiringFilterParams.empty,
     ));
+    final request = ++_dashboardRequest;
     try {
       final dashboard = await _getHiringDashboard(HiringFilterParams.empty);
+      if (request != _dashboardRequest) return;
       emit(state.copyWith(
         status: HiringStatus.success,
         dashboard: dashboard,
@@ -100,6 +117,7 @@ class HiringBloc extends Bloc<HiringEvent, HiringState> {
         hasCompletedLoad: true,
       ));
     } catch (e) {
+      if (request != _dashboardRequest) return;
       emit(state.copyWith(
         status: HiringStatus.failure,
         errorMessage: () => _messageFor(e),
@@ -112,11 +130,13 @@ class HiringBloc extends Bloc<HiringEvent, HiringState> {
     HiringRefreshRequested event,
     Emitter<HiringState> emit,
   ) async {
+    final request = ++_dashboardRequest;
     try {
       final results = await Future.wait<HiringDashboardModel>([
         _getHiringDashboard(state.filters),
         _getHiringDashboard(HiringFilterParams.empty),
       ]);
+      if (request != _dashboardRequest) return;
       emit(state.copyWith(
         status: HiringStatus.success,
         dashboard: results[0],
@@ -125,6 +145,7 @@ class HiringBloc extends Bloc<HiringEvent, HiringState> {
         hasCompletedLoad: true,
       ));
     } catch (e) {
+      if (request != _dashboardRequest) return;
       emit(state.copyWith(
         status: HiringStatus.failure,
         errorMessage: () => _messageFor(e),

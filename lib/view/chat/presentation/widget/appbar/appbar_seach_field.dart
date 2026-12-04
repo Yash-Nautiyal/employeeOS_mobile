@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:employeeos/core/index.dart' show CustomDropdown;
 import 'package:flutter/material.dart';
 
-import '../../../domain/entities/participant.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 class AppBarSeachField extends StatelessWidget {
   final bool isLoadingUsers;

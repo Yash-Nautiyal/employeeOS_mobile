@@ -1,14 +1,12 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:employeeos/core/common/components/dropdown/custom_dropdown.dart';
-import 'package:employeeos/core/common/components/ui/custom_textbutton.dart';
-import 'package:employeeos/core/common/components/ui/custom_textfield.dart';
-import 'package:employeeos/view/hiring/domain/entities/hiring_model.dart';
-import 'package:employeeos/view/hiring/presentation/bloc/hiring_bloc.dart';
-import 'package:employeeos/view/hiring/presentation/bloc/hiring_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/hiring/domain/index.dart';
+import 'package:employeeos/view/hiring/presentation/index.dart';
 
 DateTime? _parsePostingDate(String raw, {bool endOfDay = false}) {
   final t = raw.trim();
@@ -118,6 +116,7 @@ class _HiringFiltersState extends State<HiringFilters>
 
   @override
   void dispose() {
+    _animationController.stop();
     _animationController.dispose();
     super.dispose();
   }
@@ -329,6 +328,15 @@ class _HiringFiltersState extends State<HiringFilters>
                 ],
               ),
             ),
+          ),
+          AnimatedBuilder(
+            animation: _expandAnimation,
+            builder: (context, child) {
+              return Container(
+                height: _expandAnimation.value * 1,
+                color: widget.theme.disabledColor.withAlpha(100),
+              );
+            },
           ),
           AnimatedBuilder(
             animation: _expandAnimation,

@@ -1,15 +1,11 @@
-import 'package:employeeos/core/common/components/ui/custom_toast.dart';
-import 'package:employeeos/core/routing/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:toastification/toastification.dart';
 
-import '../../../../domain/index.dart' show JobPosting;
-import '../../../bloc/job_posting/job_posting_detail_cubit.dart';
-import '../../../utils/quill/quill_description_codec.dart';
-import '../../injection/job_posting_injection.dart';
-import '../../index.dart' show ApplicationsContent, JobContent;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/index.dart';
 
 class JobViewPage extends StatefulWidget {
   final Object? jobId;

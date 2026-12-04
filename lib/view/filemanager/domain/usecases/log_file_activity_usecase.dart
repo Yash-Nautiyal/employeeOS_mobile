@@ -1,4 +1,4 @@
-import '../index.dart' show FilemanagerRepository;
+import 'package:employeeos/view/filemanager/domain/repositories/filemanager_repository.dart';
 
 class LogFileActivityUsecase {
   final FilemanagerRepository repository;

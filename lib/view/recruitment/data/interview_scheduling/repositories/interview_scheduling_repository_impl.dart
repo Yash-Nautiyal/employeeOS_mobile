@@ -1,12 +1,5 @@
-import 'package:employeeos/view/recruitment/domain/index.dart'
-    show
-        InterviewBatchMutationResult,
-        InterviewCandidate,
-        InterviewRound,
-        InterviewScheduleDetails,
-        InterviewSchedulingRepository;
-
-import '../datasources/interview_scheduling_remote_datasource.dart';
+import 'package:employeeos/view/recruitment/data/interview_scheduling/datasources/interview_scheduling_remote_datasource.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 class InterviewSchedulingRepositoryImpl
     implements InterviewSchedulingRepository {

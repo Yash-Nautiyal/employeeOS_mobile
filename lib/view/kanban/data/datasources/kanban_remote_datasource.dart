@@ -1,6 +1,8 @@
-import 'package:employeeos/view/kanban/domain/modals/kanban_modal.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'dart:typed_data';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:employeeos/view/kanban/domain/index.dart';
 
 /// Remote data source for Kanban using Supabase RPC and tables.
 /// Follows FRONTEND_GUIDE action→query mapping.

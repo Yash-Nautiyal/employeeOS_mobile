@@ -1,13 +1,8 @@
-import 'package:employeeos/core/index.dart'
-    show
-        CustomDivider,
-        CustomTextButton,
-        CustomTextfield,
-        DepartmentSearchAddField;
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 
-import '../components/quill/tool_bar.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/presentation/widget/job_posting/components/quill/tool_bar.dart';
 
 class DetailSection extends StatelessWidget {
   final ThemeData theme;

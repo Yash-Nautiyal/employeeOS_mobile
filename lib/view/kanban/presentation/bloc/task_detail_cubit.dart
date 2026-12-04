@@ -1,9 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:employeeos/view/kanban/domain/modals/kanban_modal.dart';
-import 'package:employeeos/view/kanban/domain/usecases/delete_task_attachment_usecase.dart';
-import 'package:employeeos/view/kanban/domain/usecases/get_task_detail_usecase.dart';
-import 'package:employeeos/view/kanban/domain/usecases/upload_task_attachments_usecase.dart';
+
+import 'package:employeeos/view/kanban/domain/index.dart';
 
 class TaskDetailState extends Equatable {
   static const Object _unset = Object();

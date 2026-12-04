@@ -1,5 +1,6 @@
-import 'package:employeeos/view/recruitment/domain/index.dart' show JobPosting;
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 class JobPostingFilterCriteria {
   const JobPostingFilterCriteria({
@@ -64,8 +65,11 @@ List<JobPosting> applyJobPostingFiltersAndSort(
     if (criteria.dateRange != null) {
       final d = job.createdAt ?? job.lastDateToApply;
       if (d == null) return false;
-      final inRange = !d.isBefore(criteria.dateRange!.start) &&
-          !d.isAfter(criteria.dateRange!.end);
+      final r = criteria.dateRange!;
+      // Picker end is midnight; include the whole end day.
+      final start = DateTime(r.start.year, r.start.month, r.start.day);
+      final endEx = DateTime(r.end.year, r.end.month, r.end.day + 1);
+      final inRange = !d.isBefore(start) && d.isBefore(endEx);
       if (!inRange) return false;
     }
     return true;

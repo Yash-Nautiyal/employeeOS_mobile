@@ -1,8 +1,8 @@
-import 'package:employeeos/core/index.dart' show getFileIcon;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../../../domain/entities/filter_models.dart' show FileTypeFilter;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 class FileTypeChip extends StatelessWidget {
   final FileTypeFilter filter;

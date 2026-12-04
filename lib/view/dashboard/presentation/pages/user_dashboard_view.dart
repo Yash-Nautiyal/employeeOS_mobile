@@ -1,10 +1,7 @@
-import 'package:employeeos/view/dashboard/presentation/widgets/birthday_container.dart';
-import 'package:employeeos/view/dashboard/presentation/widgets/tasks_list.dart';
 import 'package:flutter/material.dart';
-import 'package:employeeos/core/theme/app_pallete.dart';
-import 'package:employeeos/view/dashboard/presentation/widgets/analytics_container.dart';
-import 'package:employeeos/view/dashboard/presentation/widgets/heading_slide.dart';
-import 'package:employeeos/view/dashboard/presentation/widgets/welcome_header.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/dashboard/presentation/index.dart';
 
 class UserDashboardView extends StatelessWidget {
   const UserDashboardView({super.key});

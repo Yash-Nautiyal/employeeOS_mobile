@@ -1,7 +1,8 @@
 import 'dart:ui';
 
-import 'package:employeeos/core/theme/app_pallete.dart' show AppPallete;
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/theme/app_pallete.dart';
 
 Future<void> showRightSideTaskDetails(
   BuildContext context,

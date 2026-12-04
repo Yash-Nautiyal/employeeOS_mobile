@@ -1,12 +1,9 @@
-import 'package:employeeos/core/routing/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../domain/entities/conversation.dart' show Conversation;
-import '../../../domain/entities/participant.dart' show Participant;
-import '../../bloc/chat_bloc.dart';
-import '../../widget/nav/chat_nav.dart';
-import '../thread_page_landscape.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
+import 'package:employeeos/view/chat/presentation/index.dart';
 
 class Layout extends StatefulWidget {
   final Conversation? selectedConversation;
@@ -37,11 +34,25 @@ class _LayoutState extends State<Layout> {
       child: LayoutBuilder(builder: (context, constraints) {
         final isPortrait = constraints.maxWidth < constraints.maxHeight;
         // --- AUTO-PUSH TO PORTRAIT ROUTE ---
+        // Not while a share waits for the user to pick a chat: the stale
+        // selection would open (and take the share) without that pick.
+        final shareWaitsForChat =
+            context.read<ShareCubit>().state.destination ==
+                ShareDestination.chat;
+        // Nor from a chat page that is being navigated away from (e.g. a
+        // share sent to Kanban): the thread would land on the new page.
+        final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? true;
         if (isPortrait &&
             widget.selectedConversation != null &&
-            !_isTransitioningToPortraitThread) {
+            !_isTransitioningToPortraitThread &&
+            !shareWaitsForChat &&
+            isCurrentRoute) {
           _isTransitioningToPortraitThread = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && !(ModalRoute.of(context)?.isCurrent ?? true)) {
+              _isTransitioningToPortraitThread = false;
+              return;
+            }
             if (mounted) {
               AppChatThreadRoute(
                 conversationId: widget.selectedConversation!.id,

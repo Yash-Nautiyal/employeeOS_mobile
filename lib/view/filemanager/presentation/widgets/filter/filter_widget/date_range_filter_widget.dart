@@ -1,12 +1,10 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:employeeos/core/common/actions/date_time_actions.dart';
-import 'package:employeeos/core/common/components/ui/custom_textbutton.dart';
-import 'package:employeeos/view/filemanager/presentation/controllers/filter_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../index.dart' show DateSelectorButton, QuickDateOptions;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/presentation/index.dart';
 
 /// UI component for date range filtering
 /// This component is now purely UI-focused and uses the controller for state management

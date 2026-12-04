@@ -5,16 +5,8 @@ import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/error/failures.dart';
-import '../../domain/entities/participant.dart';
-import '../../domain/entities/conversation.dart';
-import '../../domain/usecases/add_reaction.dart';
-import '../../domain/usecases/create_conversation.dart';
-import '../../domain/usecases/get_available_users.dart';
-import '../../domain/usecases/listen_to_conversations.dart';
-import '../../domain/usecases/listen_to_messages.dart';
-import '../../domain/usecases/mark_conversation_as_read.dart';
-import '../../domain/usecases/send_message.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 part 'chat_event.dart';
 part 'chat_state.dart';
@@ -30,6 +22,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
   StreamSubscription? _inboxSubscription;
   StreamSubscription? _threadSubscription;
+  // Thread events queued before a switch/clear must not overwrite the selection.
+  String? _activeConversationId;
 
   ChatBloc({
     required this.listenToConversations,
@@ -75,6 +69,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     // 1. Stop listening to Supabase to save data/battery
     _inboxSubscription?.cancel();
     _threadSubscription?.cancel();
+    _activeConversationId = null;
 
     // 2. Wipe the state completely clean
     emit(const ChatState());
@@ -102,6 +97,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     Emitter<ChatState> emit,
   ) {
     _threadSubscription?.cancel(); // Stop listening to old thread
+    _activeConversationId = null;
     emit(state.copyWith(
         clearSelection: true)); // Use the copyWith flag we added earlier
   }
@@ -118,6 +114,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     Emitter<ChatState> emit,
   ) {
     if (event.conversationId.isEmpty) return;
+    _activeConversationId = event.conversationId;
 
     final index =
         state.conversations.indexWhere((c) => c.id == event.conversationId);
@@ -148,6 +145,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             ChatUIAction(type: UIActionType.error, message: failure.message),
       )),
       (conversation) {
+        if (conversation.id != _activeConversationId) return;
         final updatedConversations = state.conversations.map((c) {
           return c.id == conversation.id ? conversation : c;
         }).toList();
@@ -166,12 +164,17 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   ) async {
     emit(state.copyWith(status: ChatStatus.loading));
 
-    final result = await createConversation(
-      participantIds: event.participantIds,
-      authorId: event.authorId,
-      firstMessageText: event.firstMessageText,
-      attachments: event.attachments,
-    );
+    final Either<Failure, String> result;
+    try {
+      result = await createConversation(
+        participantIds: event.participantIds,
+        authorId: event.authorId,
+        firstMessageText: event.firstMessageText,
+        attachments: event.attachments,
+      );
+    } finally {
+      event.onDone?.call();
+    }
 
     result.fold(
       (failure) => emit(state.copyWith(
@@ -190,13 +193,18 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     SendMessageEvent event,
     Emitter<ChatState> emit,
   ) async {
-    final result = await sendMessage(
-      conversationId: event.conversationId,
-      authorId: event.authorId,
-      text: event.text,
-      replyTo: event.replyTo,
-      attachments: event.attachments,
-    );
+    final Either<Failure, void> result;
+    try {
+      result = await sendMessage(
+        conversationId: event.conversationId,
+        authorId: event.authorId,
+        text: event.text,
+        replyTo: event.replyTo,
+        attachments: event.attachments,
+      );
+    } finally {
+      event.onDone?.call();
+    }
 
     result.fold(
       (failure) {

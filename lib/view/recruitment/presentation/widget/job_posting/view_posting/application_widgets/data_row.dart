@@ -1,10 +1,9 @@
-import 'package:employeeos/core/index.dart';
-import 'package:employeeos/view/recruitment/domain/index.dart'
-    show ApplicationStatusActions;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-import 'checkbox.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/widget/job_posting/view_posting/application_widgets/checkbox.dart';
 
 class CustomDataRow extends StatelessWidget {
   const CustomDataRow({

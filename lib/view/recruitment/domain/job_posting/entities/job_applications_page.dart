@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import 'job_application_summary.dart';
+import 'package:employeeos/view/recruitment/domain/job_posting/entities/job_application_summary.dart';
 
 class JobApplicationsPage extends Equatable {
   const JobApplicationsPage({

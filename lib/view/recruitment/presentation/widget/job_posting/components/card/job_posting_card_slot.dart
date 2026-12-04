@@ -1,9 +1,8 @@
-import 'package:employeeos/core/user/current_user_profile.dart';
-import 'package:employeeos/view/recruitment/presentation/bloc/job_posting/job_posting_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'job_posting_card.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/presentation/index.dart';
 
 /// One job card wired to [JobPostingBloc] via [BlocSelector] so only this card
 /// rebuilds when its [jobId] row changes (not when other jobs update).

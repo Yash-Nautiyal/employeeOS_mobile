@@ -1,5 +1,4 @@
-import '../entities/job_posting.dart';
-import '../entities/job_applications_page.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 abstract class JobPostingRepository {
   Future<List<JobPosting>> getAllJobs();

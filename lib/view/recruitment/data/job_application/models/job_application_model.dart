@@ -1,4 +1,4 @@
-import 'package:employeeos/view/recruitment/domain/job_application/entities/job_application.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 class JobApplicationModel extends JobApplication {
   const JobApplicationModel({

@@ -9,30 +9,30 @@ extension KanbanSubtaskHandlers on KanbanBloc {
     try {
       final st =
           await _addSubtaskUseCase(taskId: event.taskId, name: event.name);
+      final latest = _latest(current);
       final loc =
-          KanbanStateHelper.findTaskByTaskId(current.columns, event.taskId);
+          KanbanStateHelper.findTaskByTaskId(latest.columns, event.taskId);
       if (loc != null) {
         final newColumns = KanbanStateHelper.updateTaskInState(
-          current.columns,
+          latest.columns,
           loc.$1,
           loc.$2,
           event.taskId,
           (t) => t.copyWith(subtasks: [...t.subtasks, st]),
         );
         final next =
-            current.copyWith(columns: newColumns, isActionLoading: false);
+            latest.copyWith(columns: newColumns, isActionLoading: false);
         _patchTaskCache(
           event.taskId,
           (t) => t.copyWith(subtasks: [...t.subtasks, st]),
         );
-        print(next.columns.first.createdByMe.first.subtasks.last.name);
         emit(next);
       } else {
-        emit(current.copyWith(isActionLoading: false));
+        emit(latest.copyWith(isActionLoading: false));
       }
     } catch (e) {
       emit(KanbanErrorActionState('Failed to add subtask'));
-      emit(current.copyWith(isActionLoading: false));
+      emit(_latest(current).copyWith(isActionLoading: false));
     }
   }
 
@@ -45,8 +45,9 @@ extension KanbanSubtaskHandlers on KanbanBloc {
         subtaskId: event.subtaskId,
         completed: event.completed,
       );
+      final latest = _latest(current);
       final loc =
-          KanbanStateHelper.findTaskByTaskId(current.columns, event.taskId);
+          KanbanStateHelper.findTaskByTaskId(latest.columns, event.taskId);
       if (loc != null) {
         final newSubtasks = loc.$5.subtasks
             .map((s) => s.id == event.subtaskId
@@ -54,13 +55,13 @@ extension KanbanSubtaskHandlers on KanbanBloc {
                 : s)
             .toList();
         final newColumns = KanbanStateHelper.updateTaskInState(
-          current.columns,
+          latest.columns,
           loc.$1,
           loc.$2,
           event.taskId,
           (t) => t.copyWith(subtasks: newSubtasks),
         );
-        final next = current.copyWith(columns: newColumns);
+        final next = latest.copyWith(columns: newColumns);
         _patchTaskCache(
           event.taskId,
           (t) => t.copyWith(
@@ -75,7 +76,7 @@ extension KanbanSubtaskHandlers on KanbanBloc {
       }
     } catch (e) {
       emit(KanbanErrorActionState('Failed to toggle subtask'));
-      emit(current);
+      emit(_latest(current));
     }
   }
 
@@ -88,21 +89,22 @@ extension KanbanSubtaskHandlers on KanbanBloc {
         subtaskId: event.subtaskId,
         name: event.name,
       );
+      final latest = _latest(current);
       final loc =
-          KanbanStateHelper.findTaskByTaskId(current.columns, event.taskId);
+          KanbanStateHelper.findTaskByTaskId(latest.columns, event.taskId);
       if (loc != null) {
         final newSubtasks = loc.$5.subtasks
             .map((s) =>
                 s.id == event.subtaskId ? s.copyWith(name: event.name) : s)
             .toList();
         final newColumns = KanbanStateHelper.updateTaskInState(
-          current.columns,
+          latest.columns,
           loc.$1,
           loc.$2,
           event.taskId,
           (t) => t.copyWith(subtasks: newSubtasks),
         );
-        final next = current.copyWith(columns: newColumns);
+        final next = latest.copyWith(columns: newColumns);
         _patchTaskCache(
           event.taskId,
           (t) => t.copyWith(
@@ -116,7 +118,7 @@ extension KanbanSubtaskHandlers on KanbanBloc {
       }
     } catch (e) {
       emit(KanbanErrorActionState('Failed to rename subtask'));
-      emit(current);
+      emit(_latest(current));
     }
   }
 
@@ -126,19 +128,20 @@ extension KanbanSubtaskHandlers on KanbanBloc {
     final current = _loaded;
     try {
       await _deleteSubtaskUseCase(event.subtaskId);
+      final latest = _latest(current);
       final loc =
-          KanbanStateHelper.findTaskByTaskId(current.columns, event.taskId);
+          KanbanStateHelper.findTaskByTaskId(latest.columns, event.taskId);
       if (loc != null) {
         final newSubtasks =
             loc.$5.subtasks.where((s) => s.id != event.subtaskId).toList();
         final newColumns = KanbanStateHelper.updateTaskInState(
-          current.columns,
+          latest.columns,
           loc.$1,
           loc.$2,
           event.taskId,
           (t) => t.copyWith(subtasks: newSubtasks),
         );
-        final next = current.copyWith(columns: newColumns);
+        final next = latest.copyWith(columns: newColumns);
         _patchTaskCache(
           event.taskId,
           (t) => t.copyWith(
@@ -149,7 +152,7 @@ extension KanbanSubtaskHandlers on KanbanBloc {
       }
     } catch (e) {
       emit(KanbanErrorActionState('Failed to delete subtask'));
-      emit(current);
+      emit(_latest(current));
     }
   }
 }
