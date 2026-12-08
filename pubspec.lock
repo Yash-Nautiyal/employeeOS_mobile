@@ -911,10 +911,11 @@ packages:
   kanban_flow:
     dependency: "direct main"
     description:
-      path: "packages/kanban_flow"
-      relative: true
-    source: path
-    version: "0.0.1"
+      name: kanban_flow
+      sha256: "06c28bfc64a86f6133d4fd198547a4dc9e3c7bc8f14eeb7951ac84908fac9e43"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.0"
   keyboard_sticky:
     dependency: "direct main"
     description:
