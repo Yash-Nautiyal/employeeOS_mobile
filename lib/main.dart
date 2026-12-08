@@ -9,6 +9,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:go_router/go_router.dart';
+import 'package:scroll_edge_fade/scroll_edge_fade.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import 'package:employeeos/core/index.dart';
@@ -162,6 +163,7 @@ class _MyAppState extends State<MyApp> {
                 debugShowCheckedModeBanner: false,
                 theme: state.themeData,
                 routerConfig: _router,
+                scrollBehavior: const ScrollEdgeFadeBehavior(),
                 localizationsDelegates: const [
                   GlobalMaterialLocalizations.delegate,
                   GlobalCupertinoLocalizations.delegate,

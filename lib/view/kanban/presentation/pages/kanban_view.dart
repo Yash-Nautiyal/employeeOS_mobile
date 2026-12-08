@@ -309,7 +309,7 @@ class _KanbanViewState extends State<KanbanView> {
                         controller: _boardScrollController,
                         thumbVisibility: false,
                         child: ScrollConfiguration(
-                          behavior: const ScrollBehavior()
+                          behavior: ScrollConfiguration.of(context)
                               .copyWith(scrollbars: false),
                           child: KanbanBoard<KanbanColumn, KanbanGroupItem>(
                             controller: _boardScrollController,
