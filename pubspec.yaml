@@ -31,8 +31,7 @@ dependencies:
   flutter:
     sdk: flutter
   go_router: ^14.8.1
-  kanban_flow:
-    path: packages/kanban_flow
+  kanban_flow: ^0.1.0
   scroll_edge_fade:
     path: packages/scroll_edge_fade
   flutter_bloc:
