@@ -1,6 +1,7 @@
-import '../../../index.dart' show SharedUser;
 import 'package:flutter/material.dart';
 import 'package:super_tooltip/super_tooltip.dart';
+
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 class SharedUsersTooltip extends StatefulWidget {
   const SharedUsersTooltip({
@@ -29,30 +30,37 @@ class _SharedUsersTooltipState extends State<SharedUsersTooltip> {
 
     return SuperTooltip(
       controller: _controller,
-      popupDirection: TooltipDirection.left, // use .up if near screen bottom
-      arrowBaseWidth: 14,
-      arrowLength: 10,
-      arrowTipDistance: 8,
-      borderRadius: 30,
-      borderWidth: 1,
-      showBarrier: true,
-      showDropBoxFilter: true,
-      toggleOnTap: true,
-      sigmaX: 5,
-      sigmaY: 5,
-      backgroundColor: theme.colorScheme.surface,
-      // A visible barrier lets the user tap outside to close:
-      barrierColor: Colors.black
-          .withOpacity(0.001), // almost invisible, still catches taps
-      showCloseButton: false,
-      fadeInDuration: const Duration(milliseconds: 300),
-      fadeOutDuration: const Duration(milliseconds: 300),
-
+      style: TooltipStyle(
+        backgroundColor: theme.colorScheme.surface,
+        borderColor: theme.dividerColor,
+        borderWidth: 1,
+        borderRadius: 30,
+      ),
+      arrowConfig: const ArrowConfiguration(
+        baseWidth: 14,
+        length: 10,
+        tipDistance: 8,
+      ),
+      barrierConfig: BarrierConfiguration(
+        show: true,
+        color: Colors.black.withOpacity(0.001),
+        showBlur: true,
+        sigmaX: 5,
+        sigmaY: 5,
+      ),
+      positionConfig: const PositionConfiguration(
+        preferredDirection: TooltipDirection.left,
+      ),
+      interactionConfig: const InteractionConfiguration(
+        toggleOnTap: true,
+      ),
+      animationConfig: const AnimationConfiguration(
+        fadeInDuration: Duration(milliseconds: 300),
+        fadeOutDuration: Duration(milliseconds: 300),
+      ),
       constraints:
           const BoxConstraints(minWidth: 200, maxWidth: 250, maxHeight: 280),
-      // Optional: also close if the parent scrolls
-      // closeOnScroll: true,
-      borderColor: theme.dividerColor,
+      closeButtonConfig: const CloseButtonConfiguration(show: false),
       content:
           _SharedUsersList(users: widget.users, avatarSize: widget.avatarSize),
 

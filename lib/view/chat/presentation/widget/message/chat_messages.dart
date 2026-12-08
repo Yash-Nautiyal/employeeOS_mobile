@@ -1,15 +1,14 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:employeeos/core/common/actions/file_actions.dart'
-    show formatFileSize, getFileIcon;
-import 'package:employeeos/core/theme/app_pallete.dart';
-import 'package:employeeos/view/chat/domain/entities/chat_message.dart';
-import 'package:employeeos/view/chat/presentation/widget/preview/chat_image_show.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_chat_bubble/chat_bubble.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:shimmer/shimmer.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
+import 'package:employeeos/view/chat/presentation/widget/preview/chat_image_show.dart';
 
 class ChatMessages extends StatelessWidget {
   final ChatMessage message;

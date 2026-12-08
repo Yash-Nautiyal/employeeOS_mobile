@@ -1,11 +1,10 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:employeeos/core/index.dart' show CustomDropdown;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../bloc/interview_scheduling/interview_scheduling_bloc.dart'
-    show InterviewJobFilterOption, kAllJobs;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/presentation/bloc/interview_scheduling/interview_scheduling_bloc.dart';
 
 class InterviewFilterPanel extends StatefulWidget {
   final String selectedJob;

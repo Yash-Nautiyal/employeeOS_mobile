@@ -1,11 +1,10 @@
-import 'package:employeeos/core/index.dart'
-    show AppPallete, CustomTextButton, showCustomToast;
-import 'package:employeeos/view/recruitment/domain/job_application/application_db_values.dart';
-import 'package:employeeos/view/recruitment/domain/job_application/entities/job_application.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:toastification/toastification.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 class JobApplicationCard extends StatelessWidget {
   final ThemeData theme;

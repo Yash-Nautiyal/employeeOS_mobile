@@ -1,5 +1,5 @@
-import '../../../domain/index.dart' show InterviewRound;
-import '../models/interview_candidate_model.dart';
+import 'package:employeeos/view/recruitment/data/interview_scheduling/models/interview_candidate_model.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 class InterviewSchedulingLocalDataSource {
   InterviewSchedulingLocalDataSource._() {

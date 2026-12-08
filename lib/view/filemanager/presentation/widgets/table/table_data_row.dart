@@ -1,37 +1,14 @@
 // ignore_for_file: deprecated_member_use
-import 'package:employeeos/core/common/components/popup/popup.dart';
-import 'package:employeeos/core/index.dart'
-    show
-        AvatarStackItem,
-        CustomAvatarStack,
-        DestructivePopupItem,
-        PopupPreferredPosition,
-        ResponsivePopupController,
-        ResponsivePopupItem,
-        fmtDate,
-        fmtTime,
-        formatFileSize,
-        getFileIcon,
-        showCustomToast;
-import 'package:flutter_svg/svg.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:toastification/toastification.dart';
 
-import 'package:employeeos/view/filemanager/presentation/widgets/dialogs/delete_confirm_dialog.dart';
-import '../../../index.dart'
-    show
-        FavoriteStarButton,
-        FileItem,
-        FileRole,
-        FilemanagerBloc,
-        FilemanagerItem,
-        MoveFileToRootEvent,
-        ShareFileDialogRunner,
-        SharedUser,
-        UserPermission;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/index.dart';
 
 class TableDataRow extends StatefulWidget {
   const TableDataRow({

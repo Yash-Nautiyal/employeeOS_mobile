@@ -1,4 +1,4 @@
-import '../index.dart' show FilemanagerRepository, UserPermission;
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 class UpdateSharePermissionUsecase {
   final FilemanagerRepository repository;

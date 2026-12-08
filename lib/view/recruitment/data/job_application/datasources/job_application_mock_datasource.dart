@@ -1,5 +1,4 @@
-import '../../mock/job_application_mock_data.dart';
-import '../models/job_application_model.dart';
+import 'package:employeeos/view/recruitment/data/index.dart';
 
 /// In-memory applications. Replace this class with a remote datasource later;
 /// [JobApplicationRepositoryImpl] stays the same.

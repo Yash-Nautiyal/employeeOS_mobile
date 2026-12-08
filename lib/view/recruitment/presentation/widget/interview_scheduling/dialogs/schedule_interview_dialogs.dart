@@ -1,10 +1,8 @@
-import 'package:employeeos/core/index.dart' show CustomDialog, CustomTextButton;
-import 'package:employeeos/core/user/user_info_entity.dart';
-import 'package:employeeos/core/user/user_info_service.dart';
-import 'package:employeeos/view/recruitment/domain/interview_scheduling/entities/interview_enums.dart';
 import 'package:flutter/material.dart';
 
-import 'schedule_interview_form_dialog.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/widget/interview_scheduling/dialogs/schedule_interview_form_dialog.dart';
 
 /// Result of the pre-calendar scheduling form.
 class ScheduleInterviewFormResult {

@@ -1,5 +1,6 @@
-import 'package:employeeos/view/home/presentation/widgets/hero_title.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/view/home/presentation/widgets/hero_title.dart';
 
 class HomeHero extends StatelessWidget {
   const HomeHero({super.key});

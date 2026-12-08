@@ -1,4 +1,4 @@
-import '../repositories/job_posting_repository.dart';
+import 'package:employeeos/view/recruitment/domain/job_posting/repositories/job_posting_repository.dart';
 
 class GetJobDepartmentUseCase {
   final JobPostingRepository repository;

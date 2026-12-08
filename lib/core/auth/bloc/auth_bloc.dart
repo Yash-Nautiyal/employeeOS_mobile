@@ -2,18 +2,19 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:employeeos/core/auth/auth_error_handler.dart';
-import 'package:employeeos/core/user/current_user_profile.dart';
-import 'package:employeeos/core/user/user_info_service.dart';
-import 'package:employeeos/core/auth/data/auth_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:employeeos/core/index.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc(this._authRepository, [UserInfoService? userInfoService])
-      : _client = Supabase.instance.client,
+  AuthBloc(
+    this._authRepository, [
+    UserInfoService? userInfoService,
+    SupabaseClient? client,
+  ])  : _client = client ?? Supabase.instance.client,
         _userInfoService = userInfoService,
         super(AuthInitial()) {
     on<AuthCheckRequested>(_onAuthCheckRequested);

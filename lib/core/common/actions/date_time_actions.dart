@@ -12,13 +12,11 @@ bool isSameMinute(DateTime a, DateTime b) {
       a.minute == b.minute;
 }
 
-String formatDate(DateTime date) {
-  final now = DateTime.now();
-  if (date.year == now.year && date.month == now.month && date.day == now.day) {
+String formatDate(DateTime date, [DateTime? now]) {
+  now ??= DateTime.now();
+  if (isSameDay(date, now)) {
     return 'Today';
-  } else if (date.year == now.year &&
-      date.month == now.month &&
-      date.day == now.day - 1) {
+  } else if (isSameDay(date, DateTime(now.year, now.month, now.day - 1))) {
     return 'Yesterday';
   } else {
     return '${date.day}/${date.month}/${date.year}';
@@ -145,7 +143,9 @@ DateTime? tryParseDobString(String raw) {
     final m = int.tryParse(parts[1].trim());
     final y = int.tryParse(parts[2].trim());
     if (d != null && m != null && y != null && y > 31) {
-      return DateTime(y, m, d);
+      final date = DateTime(y, m, d);
+      // DateTime rolls invalid values over (31/02 -> 02/03); reject those.
+      if (date.month == m && date.day == d) return date;
     }
   }
   return null;

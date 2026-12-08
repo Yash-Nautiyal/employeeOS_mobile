@@ -1,16 +1,12 @@
 import 'dart:ui';
 
-import 'package:employeeos/core/index.dart'
-    show AppPallete, CustomDropdown, CustomTextButton, CustomTextfield;
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../data/index.dart' show JobPostingModel;
-import '../../../utils/quill/quill_description_codec.dart';
-import '../../injection/job_posting_injection.dart';
-import '../components/quill/tool_bar.dart';
-import 'detail_section.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/index.dart';
 
 class AddJobPostingPage extends StatefulWidget {
   const AddJobPostingPage({super.key, this.onPostingSaved});
@@ -95,7 +91,7 @@ class _AddJobPostingPageState extends State<AddJobPostingPage> {
     final descriptionHtml = QuillDescriptionCodec.encodeDocumentToHtml(
         _descriptionController.document);
 
-    final job = JobPostingModel(
+    final job = JobPosting(
       id: '',
       title: _jobTitleController.text.trim(),
       department: department,

@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+
 import 'package:employeeos/view/kanban/domain/index.dart';
 
 part 'kanban_event.dart';
@@ -103,6 +104,15 @@ class KanbanBloc extends Bloc<KanbanEvent, KanbanState> {
   final DeleteSubtaskUseCase _deleteSubtaskUseCase;
   final Map<String, int> _latestMoveRequestByTask = {};
   int _moveRequestCounter = 0;
+
+  KanbanLoaded? _lastLoaded;
+
+  @override
+  void onChange(Change<KanbanState> change) {
+    super.onChange(change);
+    final next = change.nextState;
+    if (next is KanbanLoaded) _lastLoaded = next;
+  }
 
   KanbanLoaded get _loaded => state is KanbanLoaded
       ? state as KanbanLoaded

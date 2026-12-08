@@ -1,8 +1,7 @@
 import 'package:dartz/dartz.dart';
-import 'package:employeeos/core/error/failures.dart';
 
-import '../entities/conversation.dart';
-import '../repositories/chat_repository.dart';
+import 'package:employeeos/core/error/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 class GetConversationsUseCase {
   final ChatRepository repository;

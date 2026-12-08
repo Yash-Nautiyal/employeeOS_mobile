@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
-import 'package:employeeos/core/error/failures.dart';
-import '../../domain/entities/participant.dart';
-import '../../domain/repositories/chat_repository.dart';
+
+import 'package:employeeos/core/error/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 class GetAvailableUsersUseCase {
   final ChatRepository repository;

@@ -1,12 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:employeeos/core/theme/app_pallete.dart';
-import 'package:employeeos/view/chat/domain/entities/chat_message.dart';
-import 'package:employeeos/view/chat/domain/entities/participant.dart';
-import 'package:employeeos/view/chat/presentation/widget/message/chat_message_reaction_overlay.dart';
-import 'package:employeeos/view/chat/presentation/widget/message/chat_messages.dart';
-import 'package:employeeos/view/chat/presentation/widget/message/chat_reply.dart';
 import 'package:flutter/material.dart';
 import 'package:swipe_to/swipe_to.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
+import 'package:employeeos/view/chat/presentation/index.dart';
 
 class ChatMessageItem extends StatefulWidget {
   final ChatMessage message;

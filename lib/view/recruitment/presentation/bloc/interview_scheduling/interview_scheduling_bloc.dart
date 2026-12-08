@@ -1,13 +1,9 @@
 import 'package:bloc/bloc.dart';
-import 'package:employeeos/core/network/remote_data_exception.dart';
-import 'package:employeeos/view/recruitment/domain/interview_scheduling/entities/interview_batch_mutation_result.dart';
-import 'package:employeeos/view/recruitment/domain/interview_scheduling/entities/interview_candidate.dart';
-import 'package:employeeos/view/recruitment/domain/interview_scheduling/entities/interview_enums.dart';
-import 'package:employeeos/view/recruitment/domain/interview_scheduling/entities/interview_schedule_details.dart';
-import 'package:employeeos/view/recruitment/domain/interview_scheduling/repositories/interview_scheduling_repository.dart';
-import 'package:employeeos/view/recruitment/domain/interview_scheduling/usecases/get_interview_candidates_usecase.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 part 'interview_scheduling_event.dart';
 part 'interview_scheduling_state.dart';
@@ -54,6 +50,33 @@ class InterviewSchedulingBloc
   InterviewSchedulingReady? _readyOrNull(InterviewSchedulingState s) =>
       s is InterviewSchedulingReady ? s : null;
 
+  InterviewSchedulingReady? _lastReady;
+
+  @override
+  void onChange(Change<InterviewSchedulingState> change) {
+    super.onChange(change);
+    final next = change.nextState;
+    if (next is InterviewSchedulingReady) _lastReady = next;
+  }
+
+  /// Runs a batch mutation; on a thrown error shows a toast, restores the
+  /// list and returns null.
+  Future<InterviewBatchMutationResult?> _runMutation(
+    Emitter<InterviewSchedulingState> emit,
+    InterviewSchedulingReady snapshot,
+    Future<InterviewBatchMutationResult> Function() mutation,
+  ) async {
+    try {
+      return await mutation();
+    } catch (e) {
+      emit(InterviewSchedulingError(
+        'Could not update candidates: ${_errorMessage(e)}',
+      ));
+      emit(_lastReady ?? snapshot);
+      return null;
+    }
+  }
+
   Future<void> _onStarted(
     InterviewSchedulingStarted event,
     Emitter<InterviewSchedulingState> emit,
@@ -90,9 +113,10 @@ class InterviewSchedulingBloc
   }) async {
     try {
       final candidates = await getInterviewCandidatesUseCase.call();
-      final tab = forceActiveTab ?? snapshot.activeTab;
+      final base = _lastReady ?? snapshot;
+      final tab = forceActiveTab ?? base.activeTab;
       final next = _applyFilters(
-        snapshot.copyWith(
+        base.copyWith(
           candidates: candidates,
           selectedIds: const {},
           activeTab: tab,
@@ -108,7 +132,7 @@ class InterviewSchedulingBloc
       emit(InterviewSchedulingError(
         'Could not refresh candidates: ${_errorMessage(e)}',
       ));
-      emit(snapshot);
+      emit(_lastReady ?? snapshot);
     }
   }
 
@@ -121,11 +145,16 @@ class InterviewSchedulingBloc
     if (ready == null) return;
     if (!ready.activeRound.usesEligibleScheduledTabs) return;
 
-    final batch = await repository.scheduleInterviews(
-      event.candidateIds,
-      ready.activeRound,
-      event.details,
+    final batch = await _runMutation(
+      emit,
+      ready,
+      () => repository.scheduleInterviews(
+        event.candidateIds,
+        ready.activeRound,
+        event.details,
+      ),
     );
+    if (batch == null) return;
 
     await _emitAfterMutation(
       emit: emit,
@@ -150,10 +179,15 @@ class InterviewSchedulingBloc
       return;
     }
 
-    final batch = await repository.selectAfterInterview(
-      event.candidateIds,
-      ready.activeRound,
+    final batch = await _runMutation(
+      emit,
+      ready,
+      () => repository.selectAfterInterview(
+        event.candidateIds,
+        ready.activeRound,
+      ),
     );
+    if (batch == null) return;
 
     await _emitAfterMutation(
       emit: emit,
@@ -173,7 +207,12 @@ class InterviewSchedulingBloc
     final from = ready.activeRound;
     if (from == InterviewRound.rejected) return;
 
-    final batch = await repository.rejectInterviews(event.candidateIds, from);
+    final batch = await _runMutation(
+      emit,
+      ready,
+      () => repository.rejectInterviews(event.candidateIds, from),
+    );
+    if (batch == null) return;
 
     await _emitAfterMutation(
       emit: emit,
@@ -192,7 +231,12 @@ class InterviewSchedulingBloc
     if (ready == null) return;
     if (ready.activeRound != InterviewRound.selected) return;
 
-    final batch = await repository.onboardFromSelected(event.candidateIds);
+    final batch = await _runMutation(
+      emit,
+      ready,
+      () => repository.onboardFromSelected(event.candidateIds),
+    );
+    if (batch == null) return;
 
     await _emitAfterMutation(
       emit: emit,
@@ -211,8 +255,12 @@ class InterviewSchedulingBloc
     if (ready == null) return;
     if (ready.activeRound != InterviewRound.onboarding) return;
 
-    final batch =
-        await repository.flushOnboardingToEmployees(event.candidateIds);
+    final batch = await _runMutation(
+      emit,
+      ready,
+      () => repository.flushOnboardingToEmployees(event.candidateIds),
+    );
+    if (batch == null) return;
 
     await _emitAfterMutation(
       emit: emit,
@@ -347,10 +395,12 @@ class InterviewSchedulingBloc
       }
 
       if (targetState.selectedDateRange != null) {
-        final start = targetState.selectedDateRange!.start;
-        final end = targetState.selectedDateRange!.end;
+        final r = targetState.selectedDateRange!;
+        // Picker end is midnight; include the whole end day.
+        final start = DateTime(r.start.year, r.start.month, r.start.day);
+        final endEx = DateTime(r.end.year, r.end.month, r.end.day + 1);
         if (candidate.interviewDate.isBefore(start) ||
-            candidate.interviewDate.isAfter(end)) {
+            !candidate.interviewDate.isBefore(endEx)) {
           return false;
         }
       }

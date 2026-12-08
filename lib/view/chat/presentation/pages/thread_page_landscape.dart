@@ -1,14 +1,9 @@
-import 'package:employeeos/core/common/actions/date_time_actions.dart'
-    show formatRelativeTime;
-import 'package:employeeos/core/index.dart' show CustomDivider;
+import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../domain/entities/chat_message.dart' show TextMessage;
-import '../../domain/entities/conversation.dart';
-import '../widget/appbar/chat_nav_appbar_landscape.dart';
-import '../widget/nav/chat_nav_item_landscape.dart';
-import 'thread_page.dart';
-import 'package:flutter/material.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
+import 'package:employeeos/view/chat/presentation/index.dart';
 
 class ThreadPageLandscape extends StatefulWidget {
   final Conversation? selectedConversation;

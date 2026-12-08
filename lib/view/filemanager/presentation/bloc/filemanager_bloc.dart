@@ -4,7 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../domain/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 part 'filemanager_event.dart';
 part 'filemanager_state.dart';
@@ -69,16 +69,40 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
     on<RemoveShareParticipantEvent>(_removeShareParticipantEvent);
   }
 
+  FilemanagerLoaded? _lastLoaded;
+
+  @override
+  void onChange(Change<FilemanagerState> change) {
+    super.onChange(change);
+    final next = change.nextState;
+    if (next is FilemanagerLoaded) _lastLoaded = next;
+  }
+
+  /// State to build on after an await (events run concurrently, so the state
+  /// captured before the await may be stale). Action states like toasts don't
+  /// count, so this still works right after emitting one.
+  FilemanagerLoaded _latest(FilemanagerLoaded before) => _lastLoaded ?? before;
+
+  /// Rolls back only [ids] to their [previous] versions, keeping other edits.
+  List<FilemanagerItem> _restore(List<FilemanagerItem> items,
+      List<FilemanagerItem> previous, Set<String> ids) {
+    final old = {
+      for (final i in previous)
+        if (ids.contains(i.id)) i.id: i
+    };
+    return items.map((i) => old[i.id] ?? i).toList();
+  }
+
   FutureOr<void> _fetchAvailableUsersEvent(
       FetchAvailableUsersEvent event, Emitter<FilemanagerState> emit) async {
     if (state is! FilemanagerLoaded) return;
     final currentState = state as FilemanagerLoaded;
     try {
       final users = await fetchUsersUsecase.call();
-      emit(currentState.copyWith(availableUsers: users));
+      emit(_latest(currentState).copyWith(availableUsers: users));
     } catch (e) {
       emit(FilemanagerErrorActionState('Failed to fetch available users'));
-      emit(currentState.copyWith(availableUsers: []));
+      emit(_latest(currentState).copyWith(availableUsers: []));
     }
   }
 
@@ -122,7 +146,9 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
       await toggleFavoritesUsecase.call(event.fileId, wasFavorite);
     } catch (e) {
       emit(FilemanagerErrorActionState('Failed to toggle favorite'));
-      emit(currentState.copyWith(items: previousItems));
+      final latest = _latest(currentState);
+      emit(latest.copyWith(
+          items: _restore(latest.items, previousItems, {event.fileId})));
     }
   }
 
@@ -131,16 +157,15 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
     if (event.pickedFiles.isEmpty) return;
     if (state is! FilemanagerLoaded) return;
     final currentState = state as FilemanagerLoaded;
-    final previousItems = currentState.items;
     try {
-      final newFiles = await uploadFilesUsecase.call(event.pickedFiles);
+      final newFiles = await uploadFilesUsecase.call(event.pickedFiles,
+          folderId: event.folderId);
       final newItems = newFiles.map((f) => FileItem(f)).toList();
-      emit(currentState.copyWith(
-        items: [...currentState.items, ...newItems],
-      ));
+      final latest = _latest(currentState);
+      emit(latest.copyWith(items: [...latest.items, ...newItems]));
     } catch (e) {
       emit(FilemanagerErrorActionState('Failed to upload files'));
-      emit(currentState.copyWith(items: previousItems));
+      emit(_latest(currentState));
     }
   }
 
@@ -148,17 +173,15 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
       DeleteFileEvent event, Emitter<FilemanagerState> emit) async {
     if (state is! FilemanagerLoaded) return;
     final currentState = state as FilemanagerLoaded;
-    final previousItems = currentState.items;
     try {
       await deleteFileUsecase.call(event.fileId);
-      emit(currentState.copyWith(
-        items: currentState.items
-            .where((item) => item.id != event.fileId)
-            .toList(),
+      final latest = _latest(currentState);
+      emit(latest.copyWith(
+        items: latest.items.where((item) => item.id != event.fileId).toList(),
       ));
     } catch (e) {
       emit(FilemanagerErrorActionState('Failed to delete file'));
-      emit(currentState.copyWith(items: previousItems));
+      emit(_latest(currentState));
     }
   }
 
@@ -205,7 +228,9 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
     } catch (e) {
       debugPrint(e.toString());
       emit(FilemanagerErrorActionState('Failed to add share participant'));
-      emit(currentState.copyWith(items: previousItems));
+      final latest = _latest(currentState);
+      emit(latest.copyWith(
+          items: _restore(latest.items, previousItems, {event.fileId})));
     }
   }
 
@@ -233,7 +258,9 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
           event.fileId, event.userId, event.permission);
     } catch (e) {
       emit(FilemanagerErrorActionState('Failed to update share permission'));
-      emit(currentState.copyWith(items: previousItems));
+      final latest = _latest(currentState);
+      emit(latest.copyWith(
+          items: _restore(latest.items, previousItems, {event.fileId})));
     }
   }
 
@@ -256,7 +283,9 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
     } catch (e) {
       debugPrint(e.toString());
       emit(FilemanagerErrorActionState('Failed to remove share participant'));
-      emit(currentState.copyWith(items: previousItems));
+      final latest = _latest(currentState);
+      emit(latest.copyWith(
+          items: _restore(latest.items, previousItems, {event.fileId})));
     }
   }
 
@@ -278,7 +307,9 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
           event.folderId, event.currentlyFavorited);
     } catch (e) {
       emit(FilemanagerErrorActionState('Failed to toggle folder favorite'));
-      emit(currentState.copyWith(items: previousItems));
+      final latest = _latest(currentState);
+      emit(latest.copyWith(
+          items: _restore(latest.items, previousItems, {event.folderId})));
     }
   }
 
@@ -286,16 +317,15 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
       DeleteFolderEvent event, Emitter<FilemanagerState> emit) async {
     if (state is! FilemanagerLoaded) return;
     final currentState = state as FilemanagerLoaded;
-    final previousItems = currentState.items;
     try {
       await deleteFolderUsecase.call(event.folderId);
-      final newItems = currentState.items
-          .where((item) => item.id != event.folderId)
-          .toList();
-      emit(currentState.copyWith(items: newItems));
+      final latest = _latest(currentState);
+      emit(latest.copyWith(
+        items: latest.items.where((item) => item.id != event.folderId).toList(),
+      ));
     } catch (e) {
       emit(FilemanagerErrorActionState('Failed to delete folder'));
-      emit(currentState.copyWith(items: previousItems));
+      emit(_latest(currentState));
     }
   }
 
@@ -303,8 +333,6 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
       DeleteSelectedEvent event, Emitter<FilemanagerState> emit) async {
     if (state is! FilemanagerLoaded) return;
     final currentState = state as FilemanagerLoaded;
-    final previousItems = currentState.items;
-    final fileIds = event.fileIds.toSet();
     final folderIds = event.folderIds.toSet();
     // Files that are inside a folder we're deleting: don't call deleteFile (folder delete handles them).
     final fileIdsInDeletedFolders = currentState.items
@@ -313,72 +341,80 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
             f.file.folderId != null && folderIds.contains(f.file.folderId!))
         .map((f) => f.file.id)
         .toSet();
-    final fileIdsToDelete =
-        fileIds.where((id) => !fileIdsInDeletedFolders.contains(id)).toList();
+    final fileIdsToDelete = event.fileIds
+        .where((id) => !fileIdsInDeletedFolders.contains(id))
+        .toList();
+    // Track what the server actually deleted so a later failure doesn't
+    // bring those items back on screen.
+    final deletedFiles = <String>{};
+    final deletedFolders = <String>{};
+    var failed = false;
     try {
       for (final id in fileIdsToDelete) {
         await deleteFileUsecase.call(id);
+        deletedFiles.add(id);
       }
       for (final id in folderIds) {
         await deleteFolderUsecase.call(id);
+        deletedFolders.add(id);
       }
-      final newItems = currentState.items.where((item) {
-        if (item is FileItem) {
-          if (fileIds.contains(item.file.id)) return false;
-          if (item.file.folderId != null &&
-              folderIds.contains(item.file.folderId!)) {
-            return false;
-          }
-        }
-        if (item is FolderItem && folderIds.contains(item.folder.id)) {
+    } catch (e) {
+      failed = true;
+    }
+    final newItems = _latest(currentState).items.where((item) {
+      if (item is FileItem) {
+        if (deletedFiles.contains(item.file.id)) return false;
+        if (item.file.folderId != null &&
+            deletedFolders.contains(item.file.folderId!)) {
           return false;
         }
-        return true;
-      }).toList();
-      String message = 'Deleted ';
-      if (fileIdsToDelete.isNotEmpty) {
-        message +=
-            '${fileIdsToDelete.length > 1 ? fileIdsToDelete.length : ''} file${(fileIdsToDelete.length > 1 ? '(s)' : '')}';
       }
-      if (fileIdsToDelete.isNotEmpty && folderIds.isNotEmpty) {
-        message += ' and ';
+      if (item is FolderItem && deletedFolders.contains(item.folder.id)) {
+        return false;
       }
-      if (folderIds.isNotEmpty) {
-        message +=
-            '${folderIds.length > 1 ? folderIds.length : ''} folder${(folderIds.length > 1 ? '(s)' : '')}';
-      }
-      emit(FilemanagerSuccessActionState(message));
-      emit(currentState.copyWith(items: newItems));
-    } catch (e) {
+      return true;
+    }).toList();
+    if (failed) {
       emit(FilemanagerErrorActionState('Failed to delete selected'));
-      emit(currentState.copyWith(items: previousItems));
+    } else {
+      emit(FilemanagerSuccessActionState(
+          _deletedMessage(deletedFiles.length, deletedFolders.length)));
     }
+    emit(_latest(currentState).copyWith(items: newItems));
+  }
+
+  static String _deletedMessage(int files, int folders) {
+    String count(int n, String noun) => '$n $noun${n == 1 ? '' : 's'}';
+    return 'Deleted ${[
+      if (files > 0) count(files, 'file'),
+      if (folders > 0) count(folders, 'folder'),
+    ].join(' and ')}';
   }
 
   FutureOr<void> _createFolderEvent(
       CreateFolderEvent event, Emitter<FilemanagerState> emit) async {
     if (state is! FilemanagerLoaded) return;
     final currentState = state as FilemanagerLoaded;
-    final previousItems = currentState.items;
     try {
       final folder = await createFolderUsecase.call(event.folderName,
           fileIds: event.fileIds);
       final newItem = FolderItem(folder);
       final fileIds = event.fileIds?.toSet() ?? <String>{};
       // Move files into the new folder in state so they disappear from root and show inside the folder.
-      final updatedItems = currentState.items.map<FilemanagerItem>((item) {
+      final latest = _latest(currentState);
+      final updatedItems = latest.items.map<FilemanagerItem>((item) {
         if (item is FileItem && fileIds.contains(item.file.id)) {
           return FileItem(item.file.copyWith(folderId: folder.id));
         }
         return item;
       }).toList();
       emit(FilemanagerSuccessActionState('Folder created'));
-      emit(currentState.copyWith(
+      emit(latest.copyWith(
         items: [...updatedItems, newItem],
       ));
     } catch (e) {
       emit(FilemanagerErrorActionState('Failed to create folder'));
-      emit(currentState.copyWith(items: previousItems));
+      emit(_latest(currentState));
     }
   }
 
@@ -386,27 +422,31 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
       MoveFileToFolderEvent event, Emitter<FilemanagerState> emit) async {
     if (state is! FilemanagerLoaded) return;
     final currentState = state as FilemanagerLoaded;
-    final previousItems = currentState.items;
-    final fileIdsSet = event.fileIds.toSet();
-    final optimisticItems = currentState.items.map<FilemanagerItem>((item) {
-      if (item is FileItem && fileIdsSet.contains(item.file.id)) {
+    final moved = <String>{};
+    var failed = false;
+    try {
+      for (final fileId in event.fileIds) {
+        await moveFileToFolderUsecase.call(fileId, event.folderId);
+        moved.add(fileId);
+      }
+    } catch (e) {
+      failed = true;
+    }
+    final latest = _latest(currentState);
+    final updatedItems = latest.items.map<FilemanagerItem>((item) {
+      if (item is FileItem && moved.contains(item.file.id)) {
         return FileItem(item.file.copyWith(folderId: event.folderId));
       }
       return item;
     }).toList();
-    try {
-      for (final fileId in event.fileIds) {
-        await moveFileToFolderUsecase.call(fileId, event.folderId);
-      }
-      final message = event.fileIds.length == 1
-          ? 'File added to folder'
-          : 'Files added to folder';
-      emit(FilemanagerSuccessActionState(message));
-      emit(currentState.copyWith(items: optimisticItems));
-    } catch (e) {
+    if (failed) {
       emit(FilemanagerErrorActionState('Failed to move file to folder'));
-      emit(currentState.copyWith(items: previousItems));
+    } else {
+      emit(FilemanagerSuccessActionState(event.fileIds.length == 1
+          ? 'File added to folder'
+          : 'Files added to folder'));
     }
+    emit(latest.copyWith(items: updatedItems));
   }
 
   FutureOr<void> _moveFileToRootEvent(
@@ -425,7 +465,9 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
       await moveFileToRootUsecase.call(event.fileId);
     } catch (e) {
       emit(FilemanagerErrorActionState('Failed to move file to root'));
-      emit(currentState.copyWith(items: previousItems));
+      final latest = _latest(currentState);
+      emit(latest.copyWith(
+          items: _restore(latest.items, previousItems, {event.fileId})));
     }
   }
 
@@ -444,13 +486,13 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
       AddTagEvent event, Emitter<FilemanagerState> emit) async {
     if (state is! FilemanagerLoaded) return;
     final currentState = state as FilemanagerLoaded;
-    final previousItems = currentState.items;
     try {
       await addTagUsecase.call(event.fileId, event.tagName,
           isPersonal: event.isPersonal);
       final newTag =
           FileTag(tagName: event.tagName, isPersonal: event.isPersonal);
-      final newItems = currentState.items.map((item) {
+      final latest = _latest(currentState);
+      final newItems = latest.items.map((item) {
         if (item is FileItem && item.file.id == event.fileId) {
           final tags = item.file.tags ?? [];
           if (tags.any((t) =>
@@ -461,10 +503,10 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
         }
         return item;
       }).toList();
-      emit(currentState.copyWith(items: newItems));
+      emit(latest.copyWith(items: newItems));
     } catch (e) {
       emit(FilemanagerErrorActionState('Failed to add tag'));
-      emit(currentState.copyWith(items: previousItems));
+      emit(_latest(currentState));
     }
   }
 
@@ -490,7 +532,9 @@ class FilemanagerBloc extends Bloc<FilemanagerEvent, FilemanagerState> {
           isPersonal: event.isPersonal);
     } catch (e) {
       emit(FilemanagerErrorActionState('Failed to delete tag'));
-      emit(currentState.copyWith(items: previousItems));
+      final latest = _latest(currentState);
+      emit(latest.copyWith(
+          items: _restore(latest.items, previousItems, {event.fileId})));
     }
   }
 }

@@ -1,11 +1,8 @@
-import 'package:employeeos/core/index.dart'
-    show CustomDivider, CustomTextButton, ResponsivePopupController;
 import 'package:flutter/material.dart';
 
-import '../../../../../domain/entities/filter_models.dart';
-import '../../../../../index.dart'
-    show FileFilterService, FileManagerFilterController;
-import 'chip.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/index.dart';
 
 class FileTypeFilterContent extends StatefulWidget {
   final Set<FileTypeFilter> selectedTypes;

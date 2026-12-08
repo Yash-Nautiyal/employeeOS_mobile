@@ -1,6 +1,7 @@
-import 'package:employeeos/core/index.dart' show CustomDropdown;
-import 'package:employeeos/view/recruitment/domain/index.dart' show JobPosting;
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 /// Unique HR labels for filter dropdowns (postings + applications share this).
 List<String> distinctRecruitmentHrOptions(Iterable<JobPosting> jobs) {

@@ -1,17 +1,10 @@
-import 'package:employeeos/core/index.dart'
-    show
-        CustomDialog,
-        CustomDropdown,
-        CustomTextButton,
-        CustomTextfield,
-        UserInfoEntity,
-        UserInfoService;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../domain/index.dart' show InterviewRound, InterviewRoundLabel;
-import 'schedule_interview_dialogs.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/widget/interview_scheduling/dialogs/schedule_interview_dialogs.dart';
 
 class ScheduleInterviewFormDialog extends StatefulWidget {
   const ScheduleInterviewFormDialog({

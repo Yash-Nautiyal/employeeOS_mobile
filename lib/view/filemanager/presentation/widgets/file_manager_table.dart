@@ -1,34 +1,12 @@
-import 'package:employeeos/core/index.dart'
-    show EmptyContent, showRightSideTaskDetails, showCustomToast;
-import 'package:employeeos/view/filemanager/presentation/widgets/dialogs/add_to_folder_dialog.dart';
-import 'package:employeeos/view/filemanager/presentation/widgets/dialogs/delete_confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:linked_scroll_controller/linked_scroll_controller.dart';
 import 'package:toastification/toastification.dart';
 
-import '../../index.dart'
-    show
-        FileItem,
-        FileRole,
-        FilemanagerBloc,
-        FileFilterService,
-        FileManagerFilterController,
-        FileManagerFilterSection,
-        FileManagerSideMenu,
-        FilterControllerProvider,
-        FilemanagerItem,
-        FolderEntity,
-        FolderItem,
-        MoveFileToRootEvent,
-        ShareFileDialogRunner,
-        SharedUser,
-        TableDataRow,
-        TableHeaderRow,
-        TableHeaderSelector,
-        TablePaginator,
-        ViewType;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/index.dart';
 
 class FileTableScreen extends StatefulWidget {
   final double screenWidth;
@@ -36,13 +14,17 @@ class FileTableScreen extends StatefulWidget {
   final ScrollController verticalScrollController;
   final Function(String) onFavoriteToggle;
   final FilemanagerBloc bloc;
+
+  /// Called when the user opens a folder (null = back at the root).
+  final ValueChanged<FolderEntity?>? onFolderChanged;
   const FileTableScreen(
       {super.key,
       required this.screenWidth,
       required this.verticalScrollController,
       required this.items,
       required this.onFavoriteToggle,
-      required this.bloc});
+      required this.bloc,
+      this.onFolderChanged});
 
   @override
   State<FileTableScreen> createState() => _FileTableScreenState();
@@ -128,6 +110,10 @@ class _FileTableScreenState extends State<FileTableScreen>
   void initState() {
     super.initState();
     _filtered = List.from(_displayItems);
+    // A rebuilt table starts at the root; tell the parent so it doesn't
+    // keep a stale folder (e.g. after a reload or "View all" favorites).
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => widget.onFolderChanged?.call(null));
 
     // Initialize filter controller
     _filterController = FileManagerFilterController();
@@ -191,6 +177,7 @@ class _FileTableScreenState extends State<FileTableScreen>
       _filtered = List.from(_displayItems);
       _applyFilters();
     });
+    widget.onFolderChanged?.call(null);
   }
 
   void _onBackFromFolder() {
@@ -218,6 +205,7 @@ class _FileTableScreenState extends State<FileTableScreen>
       _applyFilters();
       _iconFlyStartRect = headerRect;
     });
+    widget.onFolderChanged?.call(null);
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _startIconFlyBackAnimation());
   }
@@ -280,6 +268,7 @@ class _FileTableScreenState extends State<FileTableScreen>
       _applyFilters();
       _iconFlyStartRect = startRect;
     });
+    widget.onFolderChanged?.call(folder);
 
     if (startRect != null) {
       WidgetsBinding.instance

@@ -40,9 +40,9 @@ class AuthErrorHandler {
     // token refresh network failures).
     if (error is AuthException) {
       final message = error.message.toLowerCase();
-      final statusCode = error.statusCode;
+      final statusCode = int.tryParse(error.statusCode ?? '');
       // No HTTP response → network/connectivity issue.
-      if (statusCode == null) return true;
+      if (error.statusCode == null) return true;
       // Explicit retryable message from SDK.
       if (message.contains('authretryablefetcherror') ||
           message.contains('authretryablefetchexception')) {
@@ -80,7 +80,7 @@ class AuthErrorHandler {
   /// Call signOut only for these.
   static bool isExplicitAuthFailure(Object error) {
     if (error is AuthException) {
-      final statusCode = error.statusCode;
+      final statusCode = int.tryParse(error.statusCode ?? '');
       if (statusCode == 401 || statusCode == 403) return true;
       if (statusCode == 400) {
         final message = error.message.toLowerCase();

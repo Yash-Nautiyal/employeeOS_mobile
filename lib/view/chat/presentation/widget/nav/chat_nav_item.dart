@@ -1,17 +1,12 @@
 import 'package:avatar_stack/animated_avatar_stack.dart'
     show AnimatedAvatarStack;
 import 'package:avatar_stack/positions.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:employeeos/core/common/actions/date_time_actions.dart'
-    show formatRelativeTime;
-import 'package:employeeos/core/theme/app_pallete.dart';
-import 'package:employeeos/view/chat/domain/entities/chat_message.dart'
-    show TextMessage;
-import 'package:employeeos/view/chat/domain/entities/conversation.dart'
-    show Conversation, ConversationType;
-import 'package:employeeos/view/chat/domain/entities/participant.dart';
-import 'package:flutter/material.dart';
 import 'package:badges/badges.dart' as badges;
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 class ChatNavItem extends StatelessWidget {
   final ThemeData theme;

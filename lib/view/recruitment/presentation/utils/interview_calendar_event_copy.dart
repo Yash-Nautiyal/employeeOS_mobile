@@ -1,4 +1,4 @@
-import 'package:employeeos/view/recruitment/domain/interview_scheduling/entities/interview_enums.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 /// Display name used in Calendar event title/description (matches web copy).
 const String kCompanyNameCalendar = 'F13 Technologies';

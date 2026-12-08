@@ -1,11 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
-import '../../../domain/job_posting/entities/job_posting.dart';
-import '../../../domain/job_posting/usecases/delete_job.dart';
-import '../../../domain/job_posting/usecases/get_all_jobs.dart';
-import '../../../domain/job_posting/usecases/get_job_application_counts.dart';
-import '../../../domain/job_posting/usecases/toggle_job_status.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 part 'job_posting_event.dart';
 part 'job_posting_state.dart';

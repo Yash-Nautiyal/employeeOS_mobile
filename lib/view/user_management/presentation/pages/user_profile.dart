@@ -1,13 +1,8 @@
-import 'package:employeeos/core/common/components/ui/custom_bread_crumbs.dart';
-import 'package:employeeos/core/user/current_user_profile.dart';
-import 'package:employeeos/view/user_management/presentation/widgets/user_profile_about.dart';
-import 'package:employeeos/view/user_management/presentation/widgets/user_profile_contacts.dart';
-import 'package:employeeos/view/user_management/presentation/widgets/user_profile_header.dart';
-import 'package:employeeos/view/user_management/presentation/widgets/user_profile_role.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/auth/bloc/auth_bloc.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/user_management/presentation/index.dart';
 
 class UserProfile extends StatefulWidget {
   const UserProfile({super.key});

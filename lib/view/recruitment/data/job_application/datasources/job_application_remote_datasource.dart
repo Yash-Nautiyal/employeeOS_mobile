@@ -1,11 +1,8 @@
-import 'package:employeeos/core/network/run_supabase_remote.dart';
-import 'package:employeeos/view/recruitment/domain/job_application/application_db_values.dart';
-import 'package:employeeos/view/recruitment/domain/job_application/entities/job_applications_list_query.dart';
-import 'package:employeeos/view/recruitment/domain/job_application/entities/job_applications_list_result.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../interview_scheduling/datasources/interview_remote_datasource.dart';
-import '../models/job_application_model.dart';
+import 'package:employeeos/core/network/index.dart';
+import 'package:employeeos/view/recruitment/data/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 /// Reads and updates [applications] in Supabase (`job_id` → `jobs.id` uuid).
 class JobApplicationRemoteDatasource {

@@ -1,6 +1,4 @@
-import 'package:employeeos/core/auth/data/auth_repository.dart';
-
-import 'user_info_service.dart';
+import 'package:employeeos/core/index.dart';
 
 class UserAccountSyncException implements Exception {
   UserAccountSyncException(this.message);

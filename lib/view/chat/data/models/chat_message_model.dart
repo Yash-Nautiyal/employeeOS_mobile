@@ -1,7 +1,5 @@
-import '../../domain/entities/chat_message.dart';
-import '../../domain/entities/reaction.dart';
-
-import 'reaction_model.dart';
+import 'package:employeeos/view/chat/data/models/reaction_model.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 class ChatMessageMapper {
   static List<ChatMessage> fromJson(Map<String, dynamic> json) {
@@ -109,12 +107,5 @@ class ChatMessageMapper {
             ]
           : [],
     };
-  }
-}
-
-extension ChatMessageIdBridge on ChatMessage {
-  /// Automatically strips UI suffixes (-text, -att-0) to return the pure Database UUID
-  String get dbId {
-    return id.replaceAll(RegExp(r'(-text|-att-\d+)$'), '');
   }
 }

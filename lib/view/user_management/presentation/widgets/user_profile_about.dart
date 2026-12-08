@@ -1,8 +1,9 @@
 import 'dart:math' show pi;
 
-import 'package:employeeos/core/index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class UserProfileAbout extends StatelessWidget {
   final ThemeData theme;

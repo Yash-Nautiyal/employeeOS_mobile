@@ -1,7 +1,6 @@
-import 'package:employeeos/core/common/components/ui/custom_divider.dart';
-import 'package:employeeos/core/common/components/empty/empty_content.dart';
-import 'package:employeeos/core/theme/app_pallete.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class TasksList extends StatefulWidget {
   final ThemeData theme;
@@ -76,9 +75,7 @@ class _TasksListState extends State<TasksList> {
                                 key: ValueKey(task["title"]),
                                 direction: DismissDirection.startToEnd,
                                 onDismissed: (direction) {
-                                  setState(() {
-                                    _tasks.removeAt(index);
-                                  });
+                                  setState(() => _tasks.remove(task));
                                 },
                                 background: Container(
                                   alignment: Alignment.centerLeft,
@@ -114,9 +111,10 @@ class _TasksListState extends State<TasksList> {
                                             Future.delayed(
                                                 const Duration(
                                                     milliseconds: 500), () {
-                                              setState(() {
-                                                _tasks.removeAt(index);
-                                              });
+                                              // Index may be stale by now; remove by identity.
+                                              if (!mounted) return;
+                                              setState(
+                                                  () => _tasks.remove(task));
                                             });
                                           }
                                         },

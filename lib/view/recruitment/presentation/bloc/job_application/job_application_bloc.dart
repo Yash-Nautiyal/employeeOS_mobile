@@ -1,12 +1,7 @@
 import 'package:bloc/bloc.dart';
-import '../../../domain/index.dart'
-    show
-        GetJobApplicationsListPageUseCase,
-        JobApplication,
-        JobApplicationsListQuery,
-        RejectJobApplicationUseCase,
-        ShortlistJobApplicationUseCase;
 import 'package:equatable/equatable.dart';
+
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 part 'job_application_event.dart';
 part 'job_application_state.dart';
@@ -87,6 +82,8 @@ class JobApplicationBloc
     required bool showFullLoader,
     JobApplicationsLoaded? restoreOnListFailure,
   }) async {
+    // Newer requests win: responses for an older filter/page are dropped.
+    final requestId = ++_requestId;
     if (_sameFilterBase(q) && _pageCache.containsKey(q.page)) {
       emit(JobApplicationsLoaded(
         applications: _pageCache[q.page]!,
@@ -103,6 +100,17 @@ class JobApplicationBloc
 
     try {
       final result = await _getListPage(q);
+      if (requestId != _requestId) return;
+      // Page emptied (e.g. last item shortlisted): fall back to the last page.
+      final lastPage = result.totalPages(q.pageSize);
+      if (result.items.isEmpty && lastPage > 0 && q.page > lastPage) {
+        return _fetchPage(
+          emit,
+          q.copyWith(page: lastPage),
+          showFullLoader: false,
+          restoreOnListFailure: restoreOnListFailure,
+        );
+      }
       _pageCache[q.page] = result.items;
       _lastTotalCount = result.totalCount;
       emit(JobApplicationsLoaded(
@@ -112,6 +120,7 @@ class JobApplicationBloc
         isLoadingPage: false,
       ));
     } catch (e) {
+      if (requestId != _requestId) return;
       if (restoreOnListFailure != null) {
         emit(JobApplicationError(e.toString()));
         emit(restoreOnListFailure.copyWith(isLoadingPage: false));
@@ -123,6 +132,7 @@ class JobApplicationBloc
   }
 
   int _lastTotalCount = 0;
+  int _requestId = 0;
 
   Future<void> _onShortlistRequested(
     JobApplicationShortlistRequested event,

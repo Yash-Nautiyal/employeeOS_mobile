@@ -1,10 +1,10 @@
-import 'package:employeeos/core/index.dart';
-import 'package:employeeos/view/chat/domain/entities/participant.dart';
-import '../../../domain/entities/chat_message.dart' show ChatMessage;
-import '../message/chat_reply.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:toastification/toastification.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
+import 'package:employeeos/view/chat/presentation/widget/message/chat_reply.dart';
 
 class ChatInput extends StatefulWidget {
   final ThemeData theme;
@@ -16,6 +16,9 @@ class ChatInput extends StatefulWidget {
   final VoidCallback onCancelReply;
   final List<Participant> participants;
 
+  /// Lets the parent prefill the composer (e.g. shared text).
+  final TextEditingController? controller;
+
   const ChatInput({
     super.key,
     required this.theme,
@@ -26,6 +29,7 @@ class ChatInput extends StatefulWidget {
     this.replyMessage,
     required this.onCancelReply,
     required this.participants,
+    this.controller,
   });
 
   @override
@@ -33,7 +37,7 @@ class ChatInput extends StatefulWidget {
 }
 
 class _ChatInputState extends State<ChatInput> {
-  final controller = TextEditingController();
+  late final controller = widget.controller ?? TextEditingController();
 
   @override
   Widget build(BuildContext context) {

@@ -1,13 +1,11 @@
 import 'dart:async';
-import 'package:employeeos/core/common/actions/date_time_actions.dart'
-    show formatDate, isSameDay, isSameMinute;
-import 'package:employeeos/view/chat/data/models/chat_message_model.dart';
-import 'package:employeeos/view/chat/domain/entities/participant.dart';
-import 'package:employeeos/view/chat/presentation/bloc/chat_bloc.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:employeeos/view/chat/domain/entities/chat_message.dart';
-import 'package:employeeos/view/chat/presentation/widget/message/chat_message_item.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
+import 'package:employeeos/view/chat/presentation/index.dart';
 
 class ChatMessageList extends StatefulWidget {
   final String conversationId; // New variable

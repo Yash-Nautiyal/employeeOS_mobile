@@ -1,13 +1,10 @@
-import 'package:employeeos/core/common/components/ui/custom_textbutton.dart';
-import 'package:employeeos/core/common/components/ui/custom_textfield.dart';
-import 'package:employeeos/core/common/components/ui/custom_toast.dart';
-import 'package:employeeos/core/theme/app_pallete.dart';
-import 'package:employeeos/core/routing/app_routes.dart';
-import 'package:employeeos/view/auth/presentation/cubit/sign_in_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:toastification/toastification.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/auth/presentation/cubit/sign_in_cubit.dart';
 
 class AuthPage extends StatefulWidget {
   final TextEditingController emailController;
@@ -23,6 +20,13 @@ class AuthPage extends StatefulWidget {
 
 class _AuthPageState extends State<AuthPage> {
   bool isPasswordVisible = false;
+
+  @override
+  void initState(){
+    super.initState();
+    widget.emailController.text = 'demo@employeeos.app';
+    widget.passwordController.text = 'DemoTest2026!';
+  }
 
   @override
   Widget build(BuildContext context) {

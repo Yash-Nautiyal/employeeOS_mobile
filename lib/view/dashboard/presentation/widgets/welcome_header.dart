@@ -1,5 +1,6 @@
-import 'package:employeeos/core/theme/app_pallete.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class WelcomeHeader extends StatelessWidget {
   final double screenHeight;
@@ -51,32 +52,43 @@ class WelcomeHeader extends StatelessWidget {
               child: Column(
                 children: [
                   Flexible(
-                    child: Column(
-                      children: [
-                        Text(
-                          'Welcome back 👋',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.displaySmall
-                              ?.copyWith(color: AppPallete.white),
-                        ),
-                        Text(
-                          'Yash Nautiyal',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.displayMedium
-                              ?.copyWith(color: AppPallete.white),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 30.0),
-                          child: Text(
-                            textAlign: TextAlign.center,
-                            'Track tasks, messages, and team activity in one place to stay focused and move work forward.',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 15,
-                                color: AppPallete.grey500),
+                    // Scale text down instead of overflowing on short screens
+                    // or large system font sizes.
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SizedBox(
+                          width: constraints.maxWidth,
+                          child: Column(
+                            children: [
+                              Text(
+                                'Welcome back 👋',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.displaySmall
+                                    ?.copyWith(color: AppPallete.white),
+                              ),
+                              Text(
+                                'Yash Nautiyal',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.displayMedium
+                                    ?.copyWith(color: AppPallete.white),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 30.0),
+                                child: Text(
+                                  textAlign: TextAlign.center,
+                                  'Track tasks, messages, and team activity in one place to stay focused and move work forward.',
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 15,
+                                      color: AppPallete.grey500),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                   Flexible(

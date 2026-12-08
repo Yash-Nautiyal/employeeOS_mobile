@@ -320,7 +320,7 @@ class KanbanGroupItem {
     List<KanbanSubtask>? subtasks,
     int? subtaskTotal,
     int? subtaskCompleted,
-    DateTime? archivedAt,
+    Object? archivedAt = _unset,
     DateTime? createdAt,
   }) {
     return KanbanGroupItem(
@@ -337,7 +337,8 @@ class KanbanGroupItem {
       subtasks: subtasks ?? this.subtasks,
       subtaskTotal: subtaskTotal ?? this.subtaskTotal,
       subtaskCompleted: subtaskCompleted ?? this.subtaskCompleted,
-      archivedAt: archivedAt ?? this.archivedAt,
+      archivedAt:
+          archivedAt == _unset ? this.archivedAt : archivedAt as DateTime?,
       createdAt: createdAt ?? this.createdAt,
     );
   }

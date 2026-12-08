@@ -1,12 +1,9 @@
-import 'package:employeeos/core/index.dart'
-    show AppPallete, CustomDivider, fmtDate;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../../../domain/index.dart' show JobPosting;
-import 'job_posting_card_footer.dart';
-import 'job_posting_card_header.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/index.dart';
 
 class JobPostingCard extends StatefulWidget {
   final ThemeData theme;

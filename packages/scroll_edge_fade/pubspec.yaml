@@ -1,0 +1,24 @@
+name: scroll_edge_fade
+description: Fades Flutter scroll views at the edges where more content is hidden, like the iOS scroll edge effect. Alpha mask only, so it renders the same on Skia and Impeller.
+version: 0.1.0
+publish_to: 'none' # local to employeeOS only
+repository: https://github.com/Yash-Nautiyal/employeeOS_mobile/tree/main/packages/scroll_edge_fade
+topics:
+  - scroll
+  - fade
+  - list
+  - ui
+  - effects
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0

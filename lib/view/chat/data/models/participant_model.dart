@@ -1,5 +1,5 @@
 
-import '../../domain/entities/participant.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 class ParticipantModel extends Participant {
   ParticipantModel({

@@ -1,17 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
-import '../../../domain/index.dart'
-    show
-        ApplicationPipelineStage,
-        ApplicationDbStatus,
-        ApplicationStatusActions,
-        GetJobApplicationsPage,
-        GetJobById,
-        JobApplicationSummary,
-        JobApplicationsPage,
-        JobPosting,
-        UpdateApplicationsStatus;
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 part 'job_posting_detail_state.dart';
 

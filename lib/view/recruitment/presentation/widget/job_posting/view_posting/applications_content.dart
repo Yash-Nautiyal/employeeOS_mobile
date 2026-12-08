@@ -1,13 +1,10 @@
-import 'package:employeeos/core/index.dart' show CustomDivider;
-import 'package:employeeos/view/recruitment/domain/index.dart'
-    show ApplicationStatusActions, JobApplicationSummary;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:linked_scroll_controller/linked_scroll_controller.dart';
 
-import 'application_widgets/buttons.dart';
-import 'application_widgets/data_row.dart';
-import 'application_widgets/header_row.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/index.dart';
 
 //---------------------------------------------------------
 // Constants

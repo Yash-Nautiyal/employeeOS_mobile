@@ -1,6 +1,3 @@
-import 'package:employeeos/view/filemanager/domain/entities/files_models.dart'
-    show UserPermission;
-
 String getFileIcon(String fileType) {
   final extension = fileType.split('/').last.toLowerCase();
 
@@ -64,15 +61,6 @@ String formatFileSize(int bytes) {
   } else {
     final mb = (bytes / (1024 * 1024)).toStringAsFixed(2);
     return '$mb MB'; // Megabytes
-  }
-}
-
-String formatUserPermission(UserPermission permission) {
-  switch (permission) {
-    case UserPermission.view:
-      return 'View';
-    case UserPermission.edit:
-      return 'Edit';
   }
 }
 

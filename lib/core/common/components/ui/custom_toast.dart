@@ -6,9 +6,12 @@ void showCustomToast({
   required ToastificationType type,
   required String title,
   String? description,
+  // For callers above the Navigator, whose context has no Overlay.
+  OverlayState? overlayState,
 }) {
   toastification.show(
     context: context,
+    overlayState: overlayState,
     type: type,
     style: ToastificationStyle.fillColored,
     title: Text(title),

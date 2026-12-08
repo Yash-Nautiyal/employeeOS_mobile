@@ -135,9 +135,11 @@ class KanbanStateHelper {
         assignedToMe: fromSection == KanbanSection.assignedToMe
             ? newFromList
             : fromCol.assignedToMe);
+    // Same column, different section: build on top of the already-updated column.
+    final baseToCol = fromColIdx == toColIdx ? newFromCol : toCol;
     final toList = toSection == KanbanSection.createdByMe
-        ? toCol.createdByMe
-        : toCol.assignedToMe;
+        ? baseToCol.createdByMe
+        : baseToCol.assignedToMe;
     final insertIdx =
         toIndex != null ? toIndex.clamp(0, toList.length) : toList.length;
     final newToList = List<KanbanGroupItem>.from(toList)
@@ -148,13 +150,13 @@ class KanbanStateHelper {
         position: toCol.position,
         createdByMe: toSection == KanbanSection.createdByMe
             ? newToList
-            : toCol.createdByMe,
+            : baseToCol.createdByMe,
         assignedToMe: toSection == KanbanSection.assignedToMe
             ? newToList
-            : toCol.assignedToMe);
+            : baseToCol.assignedToMe);
     return columns.asMap().entries.map((e) {
-      if (e.key == fromColIdx) return newFromCol;
       if (e.key == toColIdx) return newToCol;
+      if (e.key == fromColIdx) return newFromCol;
       return e.value;
     }).toList();
   }

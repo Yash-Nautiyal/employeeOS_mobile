@@ -1,10 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:employeeos/core/common/components/dialog/slide_dialog.dart';
-import 'package:employeeos/core/routing/app_routes.dart';
-import 'package:employeeos/core/theme/app_pallete.dart';
-import 'package:employeeos/core/auth/bloc/auth_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class ProfileDialog extends StatelessWidget {
   final ThemeData theme;
@@ -69,8 +67,9 @@ class ProfileDialog extends StatelessWidget {
                     ),
                     CircleAvatar(
                       radius: 30,
-                      backgroundImage:
-                          hasAvatar ? CachedNetworkImageProvider(avatarUrl) : null,
+                      backgroundImage: hasAvatar
+                          ? CachedNetworkImageProvider(avatarUrl)
+                          : null,
                       child: !hasAvatar
                           ? Text(
                               initials,

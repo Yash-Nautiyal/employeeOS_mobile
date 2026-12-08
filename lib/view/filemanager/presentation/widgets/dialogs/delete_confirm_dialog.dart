@@ -1,7 +1,8 @@
-import 'package:employeeos/core/index.dart' show CustomAlertDialog;
-import 'package:employeeos/view/filemanager/index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/presentation/bloc/filemanager_bloc.dart';
 
 class DeleteConfirmDialog extends StatefulWidget {
   const DeleteConfirmDialog({

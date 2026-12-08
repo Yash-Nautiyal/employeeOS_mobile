@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:employeeos/view/filemanager/domain/entities/filter_models.dart';
+
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 /// Simple state management class for file manager filters
 /// This handles filter state changes without persistence

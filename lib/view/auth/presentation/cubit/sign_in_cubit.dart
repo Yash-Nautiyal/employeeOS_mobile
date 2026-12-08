@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
-import '../../../../core/auth/data/auth_repository.dart';
+import 'package:employeeos/core/index.dart';
 
 part 'sign_in_state.dart';
 

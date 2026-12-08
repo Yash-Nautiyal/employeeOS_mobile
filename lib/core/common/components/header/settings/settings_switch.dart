@@ -1,7 +1,8 @@
-import 'package:employeeos/core/theme/bloc/theme_bloc.dart' show ThemeBloc, ThemeState;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
+import 'package:employeeos/core/theme/bloc/theme_bloc.dart';
 
 class SettingsSwitch extends StatelessWidget {
   final String icon;

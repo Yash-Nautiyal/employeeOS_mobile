@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import 'user_info_entity.dart';
-import 'user_role.dart';
+import 'package:employeeos/core/index.dart';
 
 /// Logged-in user profile (role, info). Built from [UserInfoEntity] + optional auth metadata.
 class CurrentUserProfile extends Equatable {

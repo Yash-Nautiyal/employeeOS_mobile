@@ -1,11 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:employeeos/core/common/components/ui/custom_title_header.dart';
-import 'package:employeeos/core/theme/app_pallete.dart';
-import 'package:employeeos/view/hiring/domain/entities/hiring_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/hiring/domain/index.dart';
 
 class _DonutSegment {
   final String label;

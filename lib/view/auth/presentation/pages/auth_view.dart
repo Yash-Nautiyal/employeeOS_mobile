@@ -1,11 +1,9 @@
-import 'package:employeeos/core/common/components/ui/custom_toast.dart';
-import 'package:employeeos/core/common/components/appBar/home_nav.dart';
-import 'package:employeeos/core/auth/data/auth_repository.dart';
-import 'package:employeeos/view/auth/presentation/cubit/sign_in_cubit.dart';
-import 'package:employeeos/view/auth/presentation/widgets/auth_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:toastification/toastification.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/auth/presentation/index.dart';
 
 class AuthView extends StatefulWidget {
   const AuthView({super.key});

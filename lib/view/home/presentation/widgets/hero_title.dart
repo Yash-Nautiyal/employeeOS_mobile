@@ -1,5 +1,6 @@
-import 'package:employeeos/core/theme/app_pallete.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class HeroTitle extends StatefulWidget {
   final ThemeData theme;

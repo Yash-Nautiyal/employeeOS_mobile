@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../ui/custom_textbutton.dart';
+import 'package:employeeos/core/common/components/ui/custom_textbutton.dart';
 
 enum CustomAlertDialogStyle { normal, danger }
 

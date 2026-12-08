@@ -1,11 +1,9 @@
-import 'package:employeeos/view/recruitment/domain/interview_scheduling/entities/interview_candidate.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:linked_scroll_controller/linked_scroll_controller.dart';
 
-import 'table/interview_table_data_row.dart';
-import 'table/interview_table_header_row.dart';
-import 'table/interview_table_paginator.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/index.dart';
 
 class CandidatesTable extends StatefulWidget {
   final double screenWidth;

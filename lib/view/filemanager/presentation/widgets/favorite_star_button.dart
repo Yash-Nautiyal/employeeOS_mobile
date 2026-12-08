@@ -1,8 +1,8 @@
-import 'dart:ui';
 
-import 'package:employeeos/core/index.dart' show AppPallete;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
+import 'package:employeeos/core/index.dart';
 
 /// Animated star button for toggling favorite. Plays a scale bounce on tap.
 class FavoriteStarButton extends StatefulWidget {

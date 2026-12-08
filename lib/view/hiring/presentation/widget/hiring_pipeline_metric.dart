@@ -28,8 +28,7 @@ class HiringPipelineMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
-    final pointerValue =
-        (progress * 100).clamp(0.0, 100.0).toDouble();
+    final pointerValue = (progress * 100).clamp(0.0, 100.0).toDouble();
     final subtitleText = (subtitle != null && subtitle!.trim().isNotEmpty)
         ? ' ${subtitle!.trim()}'
         : '';

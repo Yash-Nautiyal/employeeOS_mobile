@@ -1,7 +1,8 @@
-import 'package:employeeos/view/kanban/domain/index.dart' show KanbanGroupItem;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:employeeos/core/index.dart' show AppPallete, KanbanDimensions;
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/kanban/domain/index.dart';
 
 class KanbanTaskCard extends StatelessWidget {
   const KanbanTaskCard({super.key, required this.theme, required this.task});

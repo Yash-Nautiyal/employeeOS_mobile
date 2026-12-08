@@ -1,14 +1,12 @@
 // ignore_for_file: unnecessary_cast
 
-import 'package:employeeos/core/common/actions/file_actions.dart';
-import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:employeeos/core/theme/app_pallete.dart';
-import 'package:employeeos/view/chat/domain/entities/chat_message.dart';
 
-import '../../../domain/entities/participant.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 class ChatReply extends StatelessWidget {
   final ChatMessage repliedMessage;

@@ -1,20 +1,9 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'service_locator.dart';
-import '../../view/chat/data/datasources/chat_remote_datasource.dart';
-import '../../view/chat/data/repository/chat_repository_impl.dart';
-
-import '../../view/chat/domain/repositories/chat_repository.dart';
-
-import '../../view/chat/domain/usecases/get_available_users.dart';
-import '../../view/chat/domain/usecases/create_conversation.dart';
-import '../../view/chat/domain/usecases/add_reaction.dart';
-import '../../view/chat/domain/usecases/listen_to_conversations.dart';
-import '../../view/chat/domain/usecases/listen_to_messages.dart';
-import '../../view/chat/domain/usecases/send_message.dart';
-import '../../view/chat/domain/usecases/mark_conversation_as_read.dart';
-
-import '../../view/chat/presentation/bloc/chat_bloc.dart';
+import 'package:employeeos/core/di/service_locator.dart';
+import 'package:employeeos/view/chat/data/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
+import 'package:employeeos/view/chat/presentation/index.dart';
 
 Future<void> initDependencies() async {
   // ---------------------------------------------------------------------------

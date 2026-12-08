@@ -1,13 +1,11 @@
-import 'package:employeeos/core/auth/bloc/auth_bloc.dart';
-import 'package:employeeos/core/di/service_locator.dart';
-import 'package:employeeos/core/index.dart' show showCustomToast;
-import 'package:employeeos/view/chat/presentation/bloc/chat_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:toastification/toastification.dart';
 
-import '../../domain/entities/participant.dart' show ParticipantStatus;
-import 'layout/index.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
+import 'package:employeeos/view/chat/presentation/bloc/chat_bloc.dart';
+import 'package:employeeos/view/chat/presentation/pages/layout/index.dart';
 
 class ChatView extends StatefulWidget {
   const ChatView({super.key});
@@ -73,6 +71,7 @@ class _ChatViewState extends State<ChatView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const _ShareBanner(),
               BlocBuilder<ChatBloc, ChatState>(
                 buildWhen: (previous, current) =>
                     previous.status != current.status ||
@@ -140,6 +139,53 @@ class _ChatViewState extends State<ChatView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Shown while a share waits for the user to pick a chat. Opening a thread
+/// hands the share to ThreadPage, which shows the send preview.
+class _ShareBanner extends StatelessWidget {
+  const _ShareBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return BlocBuilder<ShareCubit, ShareState>(
+      builder: (context, share) {
+        final payload = share.pending;
+        if (share.destination != ShareDestination.chat || payload == null) {
+          return const SizedBox.shrink();
+        }
+        final count = payload.files.length;
+        final what = count == 0
+            ? 'this text'
+            : '$count ${count == 1 ? 'file' : 'files'}';
+        return Container(
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsets.only(left: 16, right: 4),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.ios_share, size: 20, color: theme.colorScheme.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Choose a chat to send $what',
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              TextButton(
+                onPressed: () => context.read<ShareCubit>().clear(),
+                child: const Text('Cancel'),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

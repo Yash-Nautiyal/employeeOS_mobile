@@ -1,6 +1,7 @@
-import 'package:employeeos/core/theme/app_pallete.dart' show Presets;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/core/theme/app_pallete.dart';
 
 class SettingsPresetCard extends StatelessWidget {
   final ThemeData theme;

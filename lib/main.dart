@@ -1,25 +1,18 @@
 import 'dart:async';
 
-import 'package:employeeos/core/auth/auth_error_handler.dart';
-import 'package:employeeos/core/di/dependency_injection.dart';
-import 'package:employeeos/core/network/remote_data_exception.dart';
-import 'package:employeeos/core/routing/app_router.dart';
-import 'package:employeeos/core/theme/app_theme.dart';
-import 'package:employeeos/core/theme/bloc/theme_bloc.dart';
-import 'package:employeeos/core/user/user_account_sync_service.dart';
-import 'package:employeeos/core/user/user_creation_service.dart';
-import 'package:employeeos/core/user/user_info_service.dart';
-import 'package:employeeos/core/auth/data/auth_repository.dart';
-import 'package:employeeos/core/auth/bloc/auth_bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:go_router/go_router.dart';
+import 'package:scroll_edge_fade/scroll_edge_fade.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+
+import 'package:employeeos/core/index.dart';
 
 void main() {
   runZonedGuarded(() async {
@@ -49,6 +42,10 @@ void main() {
       anonKey: dotenv.env['VITE_SUPABASE_ANON_KEY'] ?? '',
     );
     final themeBloc = await ThemeBloc.create();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setSystemUIOverlayStyle(
+      systemOverlayStyleFor(themeBloc.state.brightness),
+    );
     await initDependencies();
     runApp(
       MultiRepositoryProvider(
@@ -80,6 +77,12 @@ void main() {
                 context.read<AuthRepository>(),
                 context.read<UserInfoService>(),
               ),
+            ),
+            // Not lazy: must start listening at launch to catch the share
+            // that opened the app.
+            BlocProvider(
+              create: (_) => ShareCubit()..start(),
+              lazy: false,
             ),
           ],
           child: const MyApp(),
@@ -137,24 +140,38 @@ class _MyAppState extends State<MyApp> {
       listenWhen: (_, current) =>
           current is! AuthInitial && current is! AuthLoading,
       listener: (_, authState) => _removeNativeSplashIfAuthResolved(authState),
-      child: BlocBuilder<ThemeBloc, ThemeState>(
-        builder: (context, state) => AnimatedTheme(
-          data: buildTheme(
-            preset: state.preset,
-            brightness: state.brightness,
-          ),
-          duration: const Duration(milliseconds: 100),
-          child: MaterialApp.router(
-            title: 'EmployeeOS',
-            debugShowCheckedModeBanner: false,
-            theme: state.themeData,
-            routerConfig: _router,
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              FlutterQuillLocalizations.delegate,
-            ],
+      child: ShareAppListener(
+        navigatorKey: _router.routerDelegate.navigatorKey,
+        child: BlocConsumer<ThemeBloc, ThemeState>(
+          listenWhen: (previous, current) =>
+              previous.brightness != current.brightness,
+          listener: (_, state) {
+            SystemChrome.setSystemUIOverlayStyle(
+              systemOverlayStyleFor(state.brightness),
+            );
+          },
+          builder: (context, state) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: systemOverlayStyleFor(state.brightness),
+            child: AnimatedTheme(
+              data: buildTheme(
+                preset: state.preset,
+                brightness: state.brightness,
+              ),
+              duration: const Duration(milliseconds: 100),
+              child: MaterialApp.router(
+                title: 'EmployeeOS',
+                debugShowCheckedModeBanner: false,
+                theme: state.themeData,
+                routerConfig: _router,
+                scrollBehavior: const ScrollEdgeFadeBehavior(),
+                localizationsDelegates: const [
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  FlutterQuillLocalizations.delegate,
+                ],
+              ),
+            ),
           ),
         ),
       ),

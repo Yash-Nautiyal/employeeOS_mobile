@@ -1,17 +1,9 @@
-import 'package:employeeos/core/auth/bloc/auth_bloc.dart';
-import 'package:employeeos/core/common/components/ui/custom_title_header.dart';
-import 'package:employeeos/core/theme/app_pallete.dart';
-import 'package:employeeos/view/hiring/domain/entities/hiring_model.dart';
-import 'package:employeeos/view/hiring/presentation/bloc/hiring_bloc.dart';
-import 'package:employeeos/view/hiring/presentation/bloc/hiring_event.dart';
-import 'package:employeeos/view/hiring/presentation/bloc/hiring_state.dart';
-import 'package:employeeos/view/hiring/presentation/widget/hiring_filters.dart';
-import 'package:employeeos/view/hiring/presentation/widget/hiring_job_chart.dart';
-import 'package:employeeos/view/hiring/presentation/widget/hiring_job_pipelines.dart';
-import 'package:employeeos/view/hiring/presentation/widget/hiring_pipeline_container.dart';
-import 'package:employeeos/view/hiring/presentation/widget/hiring_stats_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/hiring/domain/index.dart';
+import 'package:employeeos/view/hiring/presentation/index.dart';
 
 class HiringView extends StatefulWidget {
   const HiringView({super.key});
@@ -48,6 +40,7 @@ class _HiringViewState extends State<HiringView> {
   }
 
   Future<void> _onRefresh() async {
+    if (!mounted) return;
     final bloc = context.read<HiringBloc>();
     final done = bloc.stream.firstWhere(
       (s) =>
@@ -56,6 +49,7 @@ class _HiringViewState extends State<HiringView> {
     );
     bloc.add(const HiringRefreshRequested());
     await done;
+    if (!mounted) return;
   }
 
   @override
@@ -66,6 +60,15 @@ class _HiringViewState extends State<HiringView> {
     final showHrFilter = profile?.isAdmin ?? false;
 
     return BlocBuilder<HiringBloc, HiringState>(
+      buildWhen: (previous, current) =>
+          previous.status != current.status ||
+          previous.hasCompletedLoad != current.hasCompletedLoad ||
+          previous.errorMessage != current.errorMessage ||
+          previous.filters != current.filters ||
+          previous.dashboard != current.dashboard ||
+          previous.allJobPipelines != current.allJobPipelines ||
+          previous.jobOptions != current.jobOptions ||
+          previous.hrOptions != current.hrOptions,
       builder: (context, state) {
         if (state.status == HiringStatus.loading && !state.hasCompletedLoad) {
           return const Center(child: CircularProgressIndicator());
@@ -165,7 +168,6 @@ class _HiringViewState extends State<HiringView> {
                               Padding(
                                 padding: const EdgeInsets.all(10.0),
                                 child: HiringJobPipelines(
-                                  scrollController: scrollController,
                                   theme: theme,
                                   data: state.allJobPipelines,
                                 ),
@@ -205,12 +207,19 @@ class _HiringViewState extends State<HiringView> {
               padEnds: false,
               controller: _pageController,
               onPageChanged: (index) {
+                if (!mounted) return;
                 setState(() {
                   _currentPage = index;
                 });
               },
               children: [
-                HiringJobChart(theme: theme, data: chartData),
+                HiringJobChart(
+                  key: ValueKey(
+                    chartData.map((e) => '${e.jobTitle}:${e.positions}').join('|'),
+                  ),
+                  theme: theme,
+                  data: chartData,
+                ),
                 Container(
                   width: double.infinity,
                   margin: const EdgeInsets.symmetric(horizontal: 5),
@@ -274,7 +283,13 @@ class _HiringViewState extends State<HiringView> {
             flex: screenWidth > 800 ? 1 : 2,
             child: Padding(
               padding: const EdgeInsets.only(right: 8.0),
-              child: HiringJobChart(theme: theme, data: chartData),
+              child: HiringJobChart(
+                key: ValueKey(
+                  chartData.map((e) => '${e.jobTitle}:${e.positions}').join('|'),
+                ),
+                theme: theme,
+                data: chartData,
+              ),
             ),
           ),
           Expanded(

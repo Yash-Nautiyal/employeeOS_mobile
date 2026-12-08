@@ -1,4 +1,4 @@
-import 'package:employeeos/view/hiring/domain/entities/hiring_model.dart';
+import 'package:employeeos/view/hiring/domain/index.dart';
 
 class JobOptionDto {
   final String id;

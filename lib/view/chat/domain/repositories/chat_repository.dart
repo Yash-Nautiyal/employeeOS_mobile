@@ -1,9 +1,9 @@
-import 'dart:io'; // Needed for File attachments
-import 'package:dartz/dartz.dart';
-import 'package:employeeos/core/error/failures.dart';
+import 'dart:io';
 
-import '../entities/participant.dart';
-import '../entities/conversation.dart';
+import 'package:dartz/dartz.dart';
+
+import 'package:employeeos/core/error/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 abstract class ChatRepository {
   /// Fetches the initial list of conversations

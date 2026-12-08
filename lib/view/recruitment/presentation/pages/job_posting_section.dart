@@ -1,12 +1,9 @@
-import 'package:employeeos/view/recruitment/domain/job_posting/entities/job_posting.dart';
-import 'package:employeeos/view/recruitment/presentation/bloc/job_posting/job_posting_bloc.dart';
-import 'package:employeeos/view/recruitment/presentation/widget/job_posting/edit_posting/job_editing.dart';
-import 'package:employeeos/view/recruitment/presentation/widget/injection/job_posting_injection.dart';
-import 'package:employeeos/view/recruitment/presentation/widget/job_posting/job_posting_view.dart';
-import 'package:employeeos/view/recruitment/presentation/widget/job_posting/view_posting/job_view_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/index.dart';
 
 /// Wrapper that provides a [Navigator] for the Job Posting section.
 /// Keeps the layout's app bar visible while only the content area transitions

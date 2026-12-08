@@ -1,8 +1,6 @@
-import 'package:employeeos/view/recruitment/data/job_application/datasources/job_application_remote_datasource.dart';
-import 'package:employeeos/view/recruitment/data/job_application/repositories/job_application_repository_impl.dart';
+import 'package:employeeos/view/recruitment/data/index.dart';
 import 'package:employeeos/view/recruitment/domain/index.dart';
-
-import '../../bloc/job_application/job_application_bloc.dart';
+import 'package:employeeos/view/recruitment/presentation/bloc/job_application/job_application_bloc.dart';
 
 class JobApplicationInjection {
   JobApplicationInjection._();

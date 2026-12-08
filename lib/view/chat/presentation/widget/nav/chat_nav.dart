@@ -1,12 +1,9 @@
-import 'package:employeeos/core/theme/app_pallete.dart';
-import 'package:employeeos/view/chat/domain/entities/conversation.dart';
-import 'package:employeeos/view/chat/presentation/widget/nav/chat_nav_header.dart';
-import 'package:employeeos/view/chat/presentation/widget/nav/chat_nav_item.dart';
-import 'package:employeeos/view/chat/presentation/widget/nav/chat_nav_online.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../domain/entities/participant.dart' show Participant;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
+import 'package:employeeos/view/chat/presentation/index.dart';
 
 class ChatNav extends StatefulWidget {
   final ThemeData theme;
@@ -205,11 +202,13 @@ class _ChatNavState extends State<ChatNav> with TickerProviderStateMixin {
                           child: Column(
                             children: [
                               if (items.isNotEmpty)
-                                ChatNavItem(
-                                  currentUserId: widget.currentUserId,
-                                  theme: widget.theme,
-                                  onConversationTap: widget.onConversationTap,
-                                  items: items,
+                                Flexible(
+                                  child: ChatNavItem(
+                                    currentUserId: widget.currentUserId,
+                                    theme: widget.theme,
+                                    onConversationTap: widget.onConversationTap,
+                                    items: items,
+                                  ),
                                 )
                               else
                                 Expanded(

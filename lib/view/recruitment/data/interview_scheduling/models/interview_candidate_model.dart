@@ -1,4 +1,4 @@
-import '../../../domain/index.dart' show InterviewCandidate, InterviewRound;
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 class InterviewCandidateModel extends InterviewCandidate {
   const InterviewCandidateModel({

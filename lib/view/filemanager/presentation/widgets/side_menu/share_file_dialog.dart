@@ -1,10 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:employeeos/core/common/actions/file_actions.dart'
-    show formatUserPermission;
-import 'package:employeeos/core/common/components/ui/custom_textbutton.dart';
-import 'package:employeeos/core/index.dart' show CustomDropdown;
-import 'package:employeeos/view/filemanager/domain/entities/files_models.dart';
 import 'package:flutter/material.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
+import 'package:employeeos/view/filemanager/presentation/utils/format_user_permission.dart';
 
 class ShareFileDialog extends StatelessWidget {
   final BuildContext context;

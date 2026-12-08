@@ -1,9 +1,6 @@
-import 'package:employeeos/view/recruitment/data/index.dart'
-    show JobPostingRemoteDatasource, JobPostingRepositoryImpl;
+import 'package:employeeos/view/recruitment/data/index.dart';
 import 'package:employeeos/view/recruitment/domain/index.dart';
-
-import '../../bloc/job_posting/job_posting_bloc.dart';
-import '../../bloc/job_posting/job_posting_detail_cubit.dart';
+import 'package:employeeos/view/recruitment/presentation/index.dart';
 
 class JobPostingInjection {
   JobPostingInjection._();

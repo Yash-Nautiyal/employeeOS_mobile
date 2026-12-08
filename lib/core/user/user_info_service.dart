@@ -2,8 +2,7 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'user_info_entity.dart';
-import 'user_role.dart';
+import 'package:employeeos/core/index.dart';
 
 /// Common service to fetch user info from [public.user_info].
 /// Use anywhere in the project when you need user profile data (name, avatar, email, etc.).

@@ -1,9 +1,9 @@
-import 'package:employeeos/core/index.dart' show CustomTextButton, formatDate;
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../domain/index.dart' show JobPosting;
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 class JobContent extends StatelessWidget {
   final JobPosting job;

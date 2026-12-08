@@ -1,4 +1,4 @@
-import '../entities/files_models.dart';
+import 'package:employeeos/view/filemanager/domain/entities/files_models.dart';
 
 abstract class FilemanagerRepository {
   Future<List<FilemanagerItem>> fetchFiles();

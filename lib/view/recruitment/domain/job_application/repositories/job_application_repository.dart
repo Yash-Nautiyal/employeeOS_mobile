@@ -1,6 +1,4 @@
-import 'package:employeeos/view/recruitment/domain/job_application/entities/job_application.dart';
-import 'package:employeeos/view/recruitment/domain/job_application/entities/job_applications_list_query.dart';
-import 'package:employeeos/view/recruitment/domain/job_application/entities/job_applications_list_result.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 abstract class JobApplicationRepository {
   Future<List<JobApplication>> getApplications({String? jobId});

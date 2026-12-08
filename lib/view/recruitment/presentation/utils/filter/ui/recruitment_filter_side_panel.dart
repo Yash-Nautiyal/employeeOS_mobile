@@ -1,8 +1,8 @@
-import 'package:employeeos/core/index.dart' show showRightSideTaskDetails;
-import 'package:employeeos/view/recruitment/domain/index.dart' show JobPosting;
 import 'package:flutter/material.dart';
 
-import '../../../widget/job_posting/components/filter/job_filter_panel.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/widget/job_posting/components/filter/job_filter_panel.dart';
 
 // --- Filter flow (read this if the panel feels "lost") -----------------------
 //

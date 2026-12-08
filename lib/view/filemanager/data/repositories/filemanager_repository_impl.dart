@@ -1,13 +1,5 @@
-import '../../domain/index.dart'
-    show
-        FileEntity,
-        FilemanagerItem,
-        FilemanagerRepository,
-        FolderEntity,
-        PickedFile,
-        SharedUser,
-        UserPermission;
-import '../../index.dart' show FilemanagerRemoteDatasource;
+import 'package:employeeos/view/filemanager/data/datasources/filemanager_remote_datasource.dart';
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 class FilemanagerRepositoryImpl implements FilemanagerRepository {
   final FilemanagerRemoteDatasource remoteDatasource;

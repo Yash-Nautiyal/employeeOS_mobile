@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../../../../core/index.dart' show formatDateRange;
+import 'package:employeeos/core/index.dart';
 
 class SelectedRangeDisplay extends StatelessWidget {
   final ThemeData theme;

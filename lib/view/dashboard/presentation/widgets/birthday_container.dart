@@ -1,6 +1,7 @@
-import 'package:employeeos/core/theme/app_pallete.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class _BirthdayEntry {
   final String name;

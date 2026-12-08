@@ -3,15 +3,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 
-import '../components/quill/tool_bar.dart';
-import '../add_posting/detail_section.dart';
-
-import 'package:employeeos/core/index.dart'
-    show AppPallete, CustomDropdown, CustomTextButton, CustomTextfield;
-import '../../../../data/index.dart' show JobPostingModel;
-import '../../../../domain/index.dart' show JobPosting;
-import '../../../utils/quill/quill_description_codec.dart';
-import '../../injection/job_posting_injection.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/index.dart';
 
 class JobEditingPage extends StatefulWidget {
   final JobPosting job;
@@ -107,7 +101,7 @@ class _JobEditingPageState extends State<JobEditingPage> {
     final j = widget.job;
     final descriptionHtml = QuillDescriptionCodec.encodeDocumentToHtml(
         _descriptionController.document);
-    final updated = JobPostingModel(
+    final updated = JobPosting(
       id: j.id,
       title: _jobTitleController.text.trim(),
       department: (_selectedDepartment ?? '').trim(),

@@ -1,11 +1,8 @@
-import 'package:employeeos/core/index.dart' show AppPallete, CustomTextButton;
 import 'package:flutter/material.dart';
 
-import '../../../../domain/index.dart'
-    show InterviewCandidateTab, InterviewRound, InterviewRoundLabel;
-import '../../../bloc/interview_scheduling/interview_scheduling_bloc.dart'
-    show InterviewSchedulingReady;
-import '../components/schedule_button.dart';
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/recruitment/domain/index.dart';
+import 'package:employeeos/view/recruitment/presentation/index.dart';
 
 class InterviewTableActionTools extends StatelessWidget {
   final ThemeData theme;

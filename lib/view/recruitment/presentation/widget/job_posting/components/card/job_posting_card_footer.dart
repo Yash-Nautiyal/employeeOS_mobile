@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../../../../domain/index.dart' show JobPosting;
+import 'package:employeeos/view/recruitment/domain/index.dart';
 
 class JobPostingCardFooter extends StatelessWidget {
   final ThemeData theme;

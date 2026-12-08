@@ -1,4 +1,4 @@
-import '../index.dart' show FilemanagerRepository, SharedUser;
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 class AddShareParticipantUsecase {
   final FilemanagerRepository repository;

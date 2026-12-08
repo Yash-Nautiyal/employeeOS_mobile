@@ -1,12 +1,11 @@
 import 'dart:io';
 import 'dart:ui';
-import 'package:employeeos/core/common/components/ui/custom_textfield.dart';
-import 'package:employeeos/core/index.dart'
-    show getExtensionFromMime, getFileIcon;
-import 'package:employeeos/core/theme/app_pallete.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mime/mime.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class MediaPreviewItem {
   final String path;

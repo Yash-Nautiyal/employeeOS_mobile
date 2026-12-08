@@ -1,5 +1,4 @@
-import 'package:employeeos/view/kanban/domain/modals/kanban_modal.dart';
-import 'package:employeeos/view/kanban/domain/repositories/kanban_repository.dart';
+import 'package:employeeos/view/kanban/domain/index.dart';
 
 class GetTaskDetailUseCase {
   GetTaskDetailUseCase(

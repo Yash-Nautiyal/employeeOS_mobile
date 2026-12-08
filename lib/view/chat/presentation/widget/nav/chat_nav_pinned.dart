@@ -1,7 +1,8 @@
-import 'package:employeeos/view/chat/domain/entities/conversation.dart';
-import 'package:employeeos/view/chat/presentation/widget/nav/chat_nav_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/view/chat/domain/index.dart';
+import 'package:employeeos/view/chat/presentation/widget/nav/chat_nav_item.dart';
 
 class ChatNavPinned extends StatelessWidget {
   final ThemeData theme;

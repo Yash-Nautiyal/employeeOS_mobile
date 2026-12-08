@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:postgrest/postgrest.dart';
 
-import 'remote_data_exception.dart';
+import 'package:employeeos/core/network/remote_data_exception.dart';
 
 /// Runs a Supabase/PostgREST call with a [timeout] and maps common errors to
 /// [RemoteDataException]. Use this from **remote datasources** (one wrapper

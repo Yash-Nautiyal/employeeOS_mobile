@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'popup_arrow_side.dart';
-import 'responsive_popup_container.dart';
+import 'package:employeeos/core/index.dart';
 
 /// Preferred side to open the popup relative to the anchor.
 enum PopupPreferredPosition { left, right, top, bottom, auto }

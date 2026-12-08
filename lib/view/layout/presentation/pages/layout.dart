@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:employeeos/core/common/components/ui/connectivity_banner.dart';
-import 'package:employeeos/core/common/components/appBar/home_nav.dart';
-import 'package:employeeos/view/layout/presentation/widgets/exit_toast.dart';
-import 'package:employeeos/view/layout/presentation/widgets/menu_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/layout/presentation/index.dart';
 
 class Layout extends StatefulWidget {
   final String selectedItem;

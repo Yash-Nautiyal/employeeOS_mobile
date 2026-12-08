@@ -1,4 +1,4 @@
-import '../index.dart' show FileEntity, FilemanagerRepository, PickedFile;
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 class UploadFilesUsecase {
   final FilemanagerRepository repository;

@@ -1,21 +1,13 @@
 // ignore_for_file: prefer_function_declarations_over_variables
 
-import 'package:employeeos/core/auth/bloc/auth_bloc.dart';
-import 'package:employeeos/core/auth/data/auth_repository.dart';
-import 'package:employeeos/core/common/components/ui/custom_toast.dart';
-import 'package:employeeos/core/user/current_user_profile.dart';
-import 'package:employeeos/core/user/user_account_sync_service.dart';
-import 'package:employeeos/core/user/user_info_service.dart';
-import 'package:employeeos/core/common/components/ui/custom_bread_crumbs.dart';
-import 'package:employeeos/view/user_management/presentation/widgets/user_account_general.dart';
-import 'package:employeeos/view/user_management/presentation/widgets/user_account_security.dart';
-import 'package:employeeos/view/user_management/presentation/widgets/user_account_social_links.dart';
-import 'package:employeeos/view/user_management/presentation/widgets/user_account_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:toastification/toastification.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/user_management/presentation/index.dart';
 
 class UserAccount extends StatefulWidget {
   const UserAccount({super.key});

@@ -1,23 +1,12 @@
-import 'dart:async';
-
-import 'package:employeeos/core/index.dart'
-    show
-        CustomAlertDialog,
-        CustomAlertDialogStyle,
-        CustomTextButton,
-        EmptyContent,
-        KanbanDimensions,
-        showCustomToast;
-import 'package:employeeos/view/kanban/data/index.dart'
-    show KanbanRepositoryImpl;
-import 'package:employeeos/view/kanban/presentation/index.dart'
-    show KanbanColumnView, TaskDetailCubit;
-
-import 'package:employeeos/view/kanban/presentation/bloc/kanban_bloc.dart';
-import 'package:employeeos/view/kanban/domain/index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:kanban_flow/kanban_flow.dart';
 import 'package:toastification/toastification.dart';
+
+import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/kanban/data/index.dart';
+import 'package:employeeos/view/kanban/domain/index.dart';
+import 'package:employeeos/view/kanban/presentation/index.dart';
 
 class KanbanView extends StatefulWidget {
   const KanbanView({super.key});
@@ -33,20 +22,8 @@ class _KanbanViewState extends State<KanbanView> {
   late final DeleteTaskAttachmentUseCase _deleteTaskAttachmentUseCase;
   late final KanbanBloc _bloc;
   late final TaskDetailCubit _taskDetailCubit;
-  bool _fixedColumns = false;
 
-  final GlobalKey _boardKey = GlobalKey();
   final ScrollController _boardScrollController = ScrollController();
-
-  // Hover state for showing ghost preview + section headers on empty sections.
-  String? _hoverColumnId;
-  KanbanSection? _hoverSection;
-  int? _hoverIndex;
-  KanbanGroupItem? _hoverTask;
-
-  String? _draggingTaskId;
-  Timer? _autoScrollTimer;
-  Offset? _lastDragGlobalOffset;
 
   @override
   void initState() {
@@ -68,98 +45,30 @@ class _KanbanViewState extends State<KanbanView> {
 
   @override
   void dispose() {
-    _autoScrollTimer?.cancel();
     _boardScrollController.dispose();
     _taskDetailCubit.close();
     _bloc.close();
     super.dispose();
   }
 
-  void _clearHoverState() {
-    _hoverColumnId = null;
-    _hoverSection = null;
-    _hoverIndex = null;
-    _hoverTask = null;
-  }
-
-  void _maybeAutoScroll(Offset globalOffset) {
-    // Store last pointer position; actual scrolling is timer-driven so it continues
-    // even when the pointer is held still at the edge.
-    _lastDragGlobalOffset = globalOffset;
-
-    if (_draggingTaskId == null) return;
-    _autoScrollTimer ??= Timer.periodic(
-      const Duration(milliseconds: 16),
-      (_) => _autoScrollTick(),
-    );
-  }
-
-  void _stopAutoScroll() {
-    _autoScrollTimer?.cancel();
-    _autoScrollTimer = null;
-    _lastDragGlobalOffset = null;
-  }
-
-  void _autoScrollTick() {
-    if (_draggingTaskId == null) {
-      _stopAutoScroll();
-      return;
-    }
-    final globalOffset = _lastDragGlobalOffset;
-    if (globalOffset == null) return;
-    if (!_boardScrollController.hasClients) return;
-
-    final ctx = _boardKey.currentContext;
-    if (ctx == null) return;
-    final box = ctx.findRenderObject();
-    if (box is! RenderBox) return;
-
-    final local = box.globalToLocal(globalOffset);
-    final width = box.size.width;
-
-    // Wider edge zone + speed ramps up as you get closer to the edge.
-    const edge = 120.0;
-    const maxStep = 44.0; // px per tick (~2750px/s at 60fps)
-
-    final maxScroll = _boardScrollController.position.maxScrollExtent;
-    final cur = _boardScrollController.offset;
-
-    double delta = 0;
-    if (local.dx < edge) {
-      final t = ((edge - local.dx) / edge).clamp(0.0, 1.0);
-      delta = -maxStep * (0.25 + 0.75 * t);
-    } else if (local.dx > width - edge) {
-      final d = (local.dx - (width - edge)).clamp(0.0, edge);
-      final t = (d / edge).clamp(0.0, 1.0);
-      delta = maxStep * (0.25 + 0.75 * t);
-    } else {
-      return;
-    }
-
-    final next = (cur + delta).clamp(0.0, maxScroll);
-    if (next != cur) {
-      // jumpTo is more responsive than animateTo for continuous dragging
-      _boardScrollController.jumpTo(next);
-    }
-  }
-
-  void _moveTask({
-    required DragPayload payload,
-    required String toColumnId,
-    required KanbanSection toSection,
-    required int toIndex,
-  }) {
+  /// Applies a finished drag. kanban_flow counts [KanbanMove.toIndex] after
+  /// removing the card; moveTaskInState expects the index before removal
+  /// when the list is unchanged.
+  void _onBoardMove(KanbanMove<KanbanColumn, KanbanGroupItem> m) {
+    final fromSection = m.fromGroup as KanbanSection;
+    final toSection = m.toGroup as KanbanSection;
+    final sameList =
+        m.fromColumn.id == m.toColumn.id && fromSection == toSection;
     _bloc.add(KanbanTaskMoved(
-      payload: payload,
-      toColumnId: toColumnId,
+      payload: DragPayload(
+        task: m.item,
+        fromColumn: m.fromColumn.id,
+        fromSection: fromSection,
+      ),
+      toColumnId: m.toColumn.id,
       toSection: toSection,
-      toIndex: toIndex,
+      toIndex: sameList && m.toIndex >= m.fromIndex ? m.toIndex + 1 : m.toIndex,
     ));
-    setState(() {
-      _draggingTaskId = null;
-      _clearHoverState();
-      _stopAutoScroll();
-    });
   }
 
   Future<void> _addColumnDialog() async {
@@ -340,6 +249,7 @@ class _KanbanViewState extends State<KanbanView> {
                 // ),
               ],
             ),
+            const KanbanShareBanner(),
             Expanded(
               child: BlocConsumer<KanbanBloc, KanbanState>(
                 bloc: _bloc,
@@ -393,117 +303,93 @@ class _KanbanViewState extends State<KanbanView> {
                     return const SizedBox.shrink();
                   }
                   final columns = state.columns;
-                  return Container(
-                    key: _boardKey,
-                    child: Scrollbar(
-                      controller: _boardScrollController,
-                      thumbVisibility: false,
-                      child: ScrollConfiguration(
-                        behavior:
-                            const ScrollBehavior().copyWith(scrollbars: false),
-                        child: ListView.separated(
-                          controller: _boardScrollController,
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.only(
-                            right: KanbanDimensions.kColumnGap,
+                  return Stack(
+                    children: [
+                      Scrollbar(
+                        controller: _boardScrollController,
+                        thumbVisibility: false,
+                        child: ScrollConfiguration(
+                          behavior: ScrollConfiguration.of(context)
+                              .copyWith(scrollbars: false),
+                          child: KanbanBoard<KanbanColumn, KanbanGroupItem>(
+                            controller: _boardScrollController,
+                            columns: columns,
+                            columnKey: (c) => c.id,
+                            itemKey: (t) => t.id,
+                            // Assigned tasks never land in "Created by me"
+                            // and vice versa: they fall back to their own
+                            // section in the target column.
+                            lockGroups: true,
+                            // Mirrors the server rule so Archive refuses the
+                            // drop up front; unknown counts defer to the
+                            // server (which still rolls back).
+                            canMove: (task, to, _) =>
+                                !to.isArchive ||
+                                task.subtaskTotal == null ||
+                                (task.subtaskCompleted ?? 0) >=
+                                    task.subtaskTotal!,
+                            groupsOf: (c) => [
+                              KanbanGroup(
+                                  id: KanbanSection.createdByMe,
+                                  items: c.createdByMe),
+                              KanbanGroup(
+                                  id: KanbanSection.assignedToMe,
+                                  items: c.assignedToMe),
+                            ],
+                            columnWidth: KanbanDimensions.kColumnWidth,
+                            columnGap: KanbanDimensions.kColumnGap,
+                            itemGap: KanbanDimensions.kItemGap,
+                            padding: const EdgeInsets.only(
+                                right: KanbanDimensions.kColumnGap),
+                            columnPadding: KanbanDimensions.kColumnPadding,
+                            groupPadding: KanbanDimensions.kSectionListPadding,
+                            itemBorderRadius: BorderRadius.circular(
+                                KanbanDimensions.kItemRadius),
+                            columnDecoration: BoxDecoration(
+                              color: theme.colorScheme.surface,
+                              borderRadius: BorderRadius.circular(
+                                  KanbanDimensions.kColumnRadius),
+                            ),
+                            columnHeaderBuilder: (context, col) => KanbanHeader(
+                              theme: theme,
+                              title: col.title,
+                              count: col.totalCount,
+                              onAddTask: () => _addTaskToColumn(col.id),
+                              onDelete: () => _deleteColumn(col),
+                              onClear: () => _clearColumn(col.id),
+                              onRename: () => _renameColumn(col),
+                            ),
+                            groupHeaderBuilder: (context, col, group) =>
+                                _SectionHeader(
+                              title: group.id == KanbanSection.createdByMe
+                                  ? 'Created by me'
+                                  : 'Assigned to me',
+                              count: group.items.length,
+                            ),
+                            itemBuilder: (context, task) =>
+                                _taskTile(theme, columns, task),
+                            onMove: _onBoardMove,
+                            trailing: _AddColumnCard(onTap: _addColumnDialog),
                           ),
-                          itemCount: columns.length + 1,
-                          separatorBuilder: (_, __) => const SizedBox(
-                              width: KanbanDimensions.kColumnGap),
-                          itemBuilder: (context, index) {
-                            if (index == columns.length) {
-                              return _AddColumnCard(onTap: _addColumnDialog);
-                            }
-                            final col = columns[index];
-                            return Stack(
-                              children: [
-                                KanbanColumnView(
-                                  key: ValueKey(col.id),
-                                  bloc: _bloc,
-                                  theme: theme,
-                                  column: col,
-                                  allColumns: columns,
-                                  fixed: _fixedColumns,
-                                  hoverColumnId: _hoverColumnId,
-                                  hoverSection: _hoverSection,
-                                  hoverIndex: _hoverIndex,
-                                  hoverTask: _hoverTask,
-                                  draggingTaskId: _draggingTaskId,
-                                  onDragMove: _maybeAutoScroll,
-                                  onDragStarted: (taskId) => setState(() {
-                                    _draggingTaskId = taskId;
-                                    _lastDragGlobalOffset = null;
-                                    _autoScrollTimer ??= Timer.periodic(
-                                      const Duration(milliseconds: 16),
-                                      (_) => _autoScrollTick(),
-                                    );
-                                  }),
-                                  onDragEnded: () => setState(() {
-                                    _draggingTaskId = null;
-                                    _clearHoverState();
-                                    _stopAutoScroll();
-                                  }),
-                                  onHover: (columnId, section, index, task) {
-                                    setState(() {
-                                      _hoverColumnId = columnId;
-                                      _hoverSection = section;
-                                      _hoverIndex = index;
-                                      _hoverTask = task;
-                                    });
-                                  },
-                                  onHoverExit: _clearHover,
-                                  onAccept: (payload, section, index) =>
-                                      _moveTask(
-                                    payload: payload,
-                                    toColumnId: col.id,
-                                    toSection: section,
-                                    toIndex: index,
-                                  ),
-                                  onMoveTaskToColumn: _moveTaskToColumn,
-                                  onAddTask: () => _addTaskToColumn(col.id),
-                                  onDeleteColumn: () {
-                                    _deleteColumn(col);
-                                  },
-                                  onClearColumn: () => _clearColumn(col.id),
-                                  onRenameColumn: () => _renameColumn(col),
-                                  onPriorityChanged:
-                                      (section, columnId, taskId, priority) =>
-                                          _bloc.add(KanbanTaskPriorityChanged(
-                                              columnId: columnId,
-                                              section: section,
-                                              taskId: taskId,
-                                              priority: priority)),
-                                  onAssigneesChanged:
-                                      (section, columnId, taskId, assignees) =>
-                                          _bloc.add(KanbanTaskAssigneesUpdated(
-                                    columnId: columnId,
-                                    section: section,
-                                    taskId: taskId,
-                                    assignees: assignees,
-                                  )),
-                                ),
-                                if (state.isActionLoading)
-                                  Positioned.fill(
-                                    child: IgnorePointer(
-                                      child: Container(
-                                        color: Colors.black12,
-                                        child: const Center(
-                                          child: SizedBox(
-                                            width: 32,
-                                            height: 32,
-                                            child: CircularProgressIndicator(
-                                                strokeWidth: 2),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            );
-                          },
                         ),
                       ),
-                    ),
+                      if (state.isActionLoading)
+                        const Positioned.fill(
+                          child: IgnorePointer(
+                            child: ColoredBox(
+                              color: Colors.black12,
+                              child: Center(
+                                child: SizedBox(
+                                  width: 32,
+                                  height: 32,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   );
                 },
               ),
@@ -514,7 +400,60 @@ class _KanbanViewState extends State<KanbanView> {
     );
   }
 
-  void _clearHover() => setState(_clearHoverState);
+  /// Tap target that opens the task's side menu. The board also builds this
+  /// for the floating card and ghost, so it looks the card up by id.
+  Widget _taskTile(
+      ThemeData theme, List<KanbanColumn> columns, KanbanGroupItem task) {
+    final found = KanbanStateHelper.findTaskByTaskId(columns, task.id);
+    final column = found?.$3 ?? columns.first;
+    final section = found?.$2 ?? KanbanSection.createdByMe;
+    return KanbanTaskTile(
+      bloc: _bloc,
+      theme: theme,
+      task: task,
+      fromColumnId: column.id,
+      fromSection: section,
+      fromColumn: column,
+      allColumns: columns,
+      onMoveToColumn: _moveTaskToColumn,
+      onPriorityChanged: (priority) => _bloc.add(KanbanTaskPriorityChanged(
+          columnId: column.id,
+          section: section,
+          taskId: task.id,
+          priority: priority)),
+      onAssigneesChanged: (assignees) => _bloc.add(KanbanTaskAssigneesUpdated(
+          columnId: column.id,
+          section: section,
+          taskId: task.id,
+          assignees: assignees)),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.count});
+  final String title;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: KanbanDimensions.kSectionHeaderPadding,
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: theme.dividerColor.withAlpha(100)),
+        ),
+      ),
+      child: Row(children: [
+        Text(
+          '$title ($count)',
+          style:
+              theme.textTheme.bodySmall?.copyWith(color: theme.disabledColor),
+        ),
+      ]),
+    );
+  }
 }
 
 class _AddColumnCard extends StatelessWidget {

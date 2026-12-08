@@ -1,8 +1,5 @@
-import '../../domain/entities/conversation.dart';
-import '../../domain/entities/participant.dart';
-
-import 'chat_message_model.dart';
-import 'participant_model.dart';
+import 'package:employeeos/view/chat/data/index.dart';
+import 'package:employeeos/view/chat/domain/index.dart';
 
 class ConversationModel extends Conversation {
   ConversationModel({

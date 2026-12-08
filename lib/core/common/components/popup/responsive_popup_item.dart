@@ -1,6 +1,7 @@
-import 'package:employeeos/core/index.dart' show CustomDivider;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+
+import 'package:employeeos/core/index.dart';
 
 class ResponsivePopupItem extends StatelessWidget {
   final String title;

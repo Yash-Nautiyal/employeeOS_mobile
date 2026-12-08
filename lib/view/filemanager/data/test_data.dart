@@ -1,5 +1,4 @@
-import 'package:employeeos/view/filemanager/domain/entities/files_models.dart'
-    show FileEntity, FileItem, FilemanagerItem, SharedUser;
+import 'package:employeeos/view/filemanager/domain/index.dart';
 
 List<FilemanagerItem> mockFiles() {
   return [
