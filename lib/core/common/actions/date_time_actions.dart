@@ -164,3 +164,20 @@ int? ageInYears(DateTime birthDate, [DateTime? reference]) {
   }
   return age;
 }
+
+/// Last-message time for a chat list row: the time today, 'Yesterday',
+/// the weekday within the past week, otherwise d/m/yy.
+String formatChatListTime(DateTime time, [DateTime? now]) {
+  final local = time.toLocal();
+  now ??= DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final day = DateTime(local.year, local.month, local.day);
+  final days = today.difference(day).inDays;
+  if (days <= 0) return fmtTime(local);
+  if (days == 1) return 'Yesterday';
+  if (days < 7) {
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return weekdays[local.weekday - 1];
+  }
+  return '${local.day}/${local.month}/${local.year % 100}';
+}

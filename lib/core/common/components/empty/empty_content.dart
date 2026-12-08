@@ -7,8 +7,15 @@ class EmptyContent extends StatelessWidget {
   final String icon;
   final String? title;
   final String? description;
+
+  /// Optional button under the text, e.g. "New chat".
+  final Widget? action;
   const EmptyContent(
-      {super.key, required this.icon, this.title, this.description});
+      {super.key,
+      required this.icon,
+      this.title,
+      this.description,
+      this.action});
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +42,10 @@ class EmptyContent extends StatelessWidget {
                       color: AppPallete.grey600, fontWeight: FontWeight.w600),
                 )
               : const SizedBox.shrink(),
+          if (action != null) ...[
+            const SizedBox(height: 16),
+            action!,
+          ],
         ],
       ),
     );

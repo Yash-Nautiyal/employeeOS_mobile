@@ -17,7 +17,12 @@ void main() {
           {'user_id': 'u2', 'emoji': '👍'}
         ],
         'attachments': [
-          {'type': 'image/png', 'preview': 'http://i', 'name': 'a.png', 'size': '12'},
+          {
+            'type': 'image/png',
+            'preview': 'http://i',
+            'name': 'a.png',
+            'size': '12'
+          },
           {'type': 'application/pdf', 'preview': 'http://f', 'name': 'b.pdf'},
         ],
       });

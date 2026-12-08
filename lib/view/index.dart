@@ -1,6 +1,5 @@
 // Chat
-export 'package:employeeos/view/chat/presentation/pages/chat_view.dart';
-export 'package:employeeos/view/chat/presentation/pages/thread_page.dart';
+export 'package:employeeos/view/chat/presentation/screens/chat_screen.dart';
 
 // Dashboard
 export 'package:employeeos/view/dashboard/presentation/pages/user_dashboard_view.dart';

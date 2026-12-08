@@ -19,3 +19,27 @@ class Conversation {
     this.unreadCount = 0,
   });
 }
+
+extension ConversationX on Conversation {
+  /// The first participant who isn't [userId], or null (e.g. the other
+  /// person left).
+  Participant? otherThan(String userId) {
+    for (final p in participants) {
+      if (p.id != userId) return p;
+    }
+    return null;
+  }
+}
+
+extension ConversationListX on Iterable<Conversation> {
+  /// The 1:1 conversation that includes [userId], if there is one.
+  Conversation? directWith(String userId) {
+    for (final c in this) {
+      if (c.type == ConversationType.oneToOne &&
+          c.participants.any((p) => p.id == userId)) {
+        return c;
+      }
+    }
+    return null;
+  }
+}

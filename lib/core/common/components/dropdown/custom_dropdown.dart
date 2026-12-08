@@ -10,6 +10,12 @@ class CustomDropdown extends StatefulWidget {
   final DropdownButtonBuilder? selectedItemBuilder;
   final bool isSearchable;
   final FormFieldValidator<dynamic>? validator;
+
+  /// Text the search matches against; defaults to `value.toString()`.
+  final String Function(dynamic value)? searchText;
+
+  /// Shown under the search field when the query matches nothing.
+  final String Function(String query)? noMatchText;
   const CustomDropdown({
     super.key,
     this.value,
@@ -20,6 +26,8 @@ class CustomDropdown extends StatefulWidget {
     this.selectedItemBuilder,
     this.isSearchable = false,
     this.validator,
+    this.searchText,
+    this.noMatchText,
   });
 
   @override
@@ -28,6 +36,13 @@ class CustomDropdown extends StatefulWidget {
 
 class _CustomDropdownState extends State<CustomDropdown> {
   final TextEditingController _searchController = TextEditingController();
+
+  bool _matches(DropdownMenuItem item, String query) {
+    final value = item.value;
+    if (value == null) return false;
+    final text = widget.searchText?.call(value) ?? '$value';
+    return text.toLowerCase().contains(query.toLowerCase());
+  }
 
   @override
   void dispose() {
@@ -94,38 +109,48 @@ class _CustomDropdownState extends State<CustomDropdown> {
               searchInnerWidget: Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
-                child: TextField(
-                  controller: _searchController,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: 'Search...',
-                    prefixIcon: const Icon(Icons.search, size: 20),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                    contentPadding:
-                        const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  TextField(
+                    controller: _searchController,
+                    autocorrect: false,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: 'Search...',
+                      prefixIcon: const Icon(Icons.search, size: 20),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                      contentPadding: const EdgeInsets.symmetric(
+                          vertical: 10, horizontal: 8),
+                    ),
                   ),
-                ),
+                  if (widget.noMatchText != null)
+                    ValueListenableBuilder(
+                      valueListenable: _searchController,
+                      builder: (context, search, _) {
+                        final q = search.text.trim();
+                        if (q.isEmpty ||
+                            widget.items.any((i) => _matches(i, q))) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 12, bottom: 4),
+                          child: Text(
+                            widget.noMatchText!(q),
+                            style: widget.theme.textTheme.bodyMedium
+                                ?.copyWith(color: widget.theme.disabledColor),
+                          ),
+                        );
+                      },
+                    ),
+                ]),
               ),
-              // match against item.value (toString) and simple Text children if present
-              searchMatchFn: (dropDownItem, searchValue) {
-                final query = searchValue.toLowerCase();
-                // check value string
-                if (dropDownItem.value != null &&
-                    dropDownItem.value
-                        .toString()
-                        .toLowerCase()
-                        .contains(query)) {
-                  return true;
-                }
-                // check if child is Text widget
-                final item = dropDownItem.value;
-                // fallback to widget's toString
-                if (item.toString().toLowerCase().contains(query)) return true;
-                return false;
-              },
+              searchMatchFn: (item, query) => _matches(item, query),
             )
           : null,
+      // Start each open with an empty search.
+      onMenuStateChange: (isOpen) {
+        if (!isOpen && mounted) _searchController.clear();
+      },
       onChanged: (value) {
         if (value != null) widget.onChange(value);
       },
