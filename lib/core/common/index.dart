@@ -2,9 +2,6 @@ export 'actions/date_time_actions.dart';
 export 'actions/file_actions.dart';
 export 'actions/user_actions.dart';
 
-export 'components/custom_popup.dart';
-export 'components/custom_popup_menu_item.dart';
-
 export 'components/appBar/home_nav.dart';
 
 export 'components/dialog/custom_alert_dialog.dart';
