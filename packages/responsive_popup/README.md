@@ -113,5 +113,6 @@ same rules elsewhere:
 
 ## Example
 
-`example/` has nine anchors at every edge, corner and the center, with
-controls for side, row count, width and a height cap, and a text field for the keyboard.
+`example/` has anchors at the top and bottom edges and corners, plus one
+in the middle that can open on any side. Controls set the side, row
+count, width and a height cap, and a text field opens the keyboard.
