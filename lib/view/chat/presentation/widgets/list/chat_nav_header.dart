@@ -34,11 +34,6 @@ class ChatNavHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final GlobalKey popupAnchorKey = GlobalKey();
-    final LayerLink layerLink = LayerLink();
-    final ResponsivePopupController popupController =
-        ResponsivePopupController();
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(
           AppSpacing.page, 0, AppSpacing.page, AppSpacing.inline),
@@ -116,15 +111,8 @@ class ChatNavHeader extends StatelessWidget implements PreferredSizeWidget {
                               ),
                             ),
                     ),
-                    Popup(
-                      layerLink: layerLink,
-                      popupAnchorKey: popupAnchorKey,
-                      popupController: popupController,
-                      manualOffset: const Offset(-5, 0),
-                      arrowOffset: .9,
-                      arrowColor: theme.brightness == Brightness.dark
-                          ? AppPallete.darkBackgroundGradient.colors[3]
-                          : AppPallete.lightBackgroundGradient.colors[3],
+                    ResponsivePopupMenu(
+                      offset: const Offset(-5, 0),
                       icon: SvgPicture.asset(
                         'assets/icons/common/solid/ic-mingcute_add-line.svg',
                         colorFilter: ColorFilter.mode(

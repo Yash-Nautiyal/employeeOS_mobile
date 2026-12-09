@@ -26,11 +26,6 @@ class KanbanHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final GlobalKey _popupAnchorKey = GlobalKey();
-    final LayerLink _layerLink = LayerLink();
-    final ResponsivePopupController _popupController =
-        ResponsivePopupController();
-
     return Padding(
       padding: const EdgeInsets.only(top: 4, left: 4),
       child: Row(
@@ -65,37 +60,27 @@ class KanbanHeader extends StatelessWidget {
             ),
           ),
 
-          Popup(
-              popupAnchorKey: _popupAnchorKey,
-              layerLink: _layerLink,
-              popupController: _popupController,
-              preferredPosition: PopupPreferredPosition.bottom,
-              arrowOffset: 0.5,
-              arrowColor: theme.brightness == Brightness.dark
-                  ? AppPallete.darkBackgroundGradient.colors[1]
-                  : AppPallete.lightBackgroundGradient.colors[1],
+          ResponsivePopupMenu(
+              position: PopupPosition.bottom,
               icon: const Icon(Icons.more_vert_rounded),
               items: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                  padding: const EdgeInsets.all(AppSpacing.tight),
                   child: ResponsivePopupItem(
                     title: 'Rename',
                     svgIcon: 'assets/icons/common/solid/ic-solar_pen-bold.svg',
                     onTap: () {
-                      _popupController.hide();
                       onRename();
                     },
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5.0)
-                      .copyWith(top: 10),
+                  padding: const EdgeInsets.all(AppSpacing.tight),
                   child: ResponsivePopupItem(
                     title: 'Clear tasks',
                     svgIcon:
                         'assets/icons/common/solid/ic-solar-eraser-bold.svg',
                     onTap: () {
-                      _popupController.hide();
                       onClear();
                     },
                   ),
@@ -103,7 +88,6 @@ class KanbanHeader extends StatelessWidget {
                 DestructivePopupItem(
                     title: 'Remove',
                     onTap: () {
-                      _popupController.hide();
                       showCustomToast(
                           context: context,
                           type: ToastificationType.info,

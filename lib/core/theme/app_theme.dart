@@ -18,6 +18,38 @@ SystemUiOverlayStyle systemOverlayStyleFor(Brightness brightness) {
   );
 }
 
+/// The look of every anchored popup in the app.
+ResponsivePopupStyle popupStyleFor(Brightness brightness) {
+  final isDark = brightness == Brightness.dark;
+  return ResponsivePopupStyle(
+    gradient: LinearGradient(
+      colors: isDark
+          ? const [
+              Color.fromARGB(255, 84, 47, 45),
+              Color.fromARGB(255, 27, 30, 39),
+              Color.fromARGB(255, 27, 30, 39),
+              Color.fromARGB(255, 33, 70, 80),
+            ]
+          : const [
+              Color.fromARGB(255, 254, 237, 221),
+              Color.fromARGB(255, 251, 251, 251),
+              Color.fromARGB(255, 251, 251, 251),
+              Color.fromARGB(255, 225, 255, 255),
+            ],
+      stops: isDark ? const [0.0, .17, .834, 1] : const [0.05, 0.3, .7, 0.99],
+      begin: Alignment.bottomLeft,
+      end: Alignment.topRight,
+    ),
+    borderRadius: AppRadius.card,
+    padding: const EdgeInsets.symmetric(
+      vertical: AppSpacing.component,
+      horizontal: AppSpacing.tight,
+    ),
+    anchorGap: AppSpacing.inline,
+    screenMargin: AppSpacing.inline,
+  );
+}
+
 class AppTheme {
   static ThemeData lightTheme = buildTheme(brightness: Brightness.light);
 
@@ -93,6 +125,7 @@ ThemeData buildTheme({
   return ThemeData(
     useMaterial3: true,
     brightness: brightness,
+    extensions: [popupStyleFor(brightness)],
     primaryColor: colorscheme["Main"],
     primaryColorDark: colorscheme["Darker"],
     primaryColorLight: colorscheme["Lighter"],

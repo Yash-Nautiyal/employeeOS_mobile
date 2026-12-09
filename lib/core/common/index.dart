@@ -23,12 +23,8 @@ export 'components/header/settings/settings_font_card.dart';
 export 'components/header/settings/settings_preset_card.dart';
 export 'components/header/settings/settings_switch.dart';
 
-export 'components/popup/popup.dart';
-export 'components/popup/popup_arrow_side.dart';
-export 'components/popup/popup_dropdown_painter.dart';
-export 'components/popup/responsive_popup.dart';
-export 'components/popup/responsive_popup_container.dart';
-export 'components/popup/responsive_popup_item.dart';
+export 'components/popup_items.dart';
+export 'package:responsive_popup/responsive_popup.dart';
 
 export 'components/ui/connectivity_banner.dart';
 export 'components/ui/custom_avatar_stack.dart';

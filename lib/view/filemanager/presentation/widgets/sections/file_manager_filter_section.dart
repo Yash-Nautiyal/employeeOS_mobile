@@ -32,8 +32,6 @@ class FileManagerFilterSection extends StatefulWidget {
 }
 
 class _FileManagerFilterSectionState extends State<FileManagerFilterSection> {
-  final _fileTypeFilterAnchorKey = GlobalKey();
-
   @override
   void initState() {
     super.initState();
@@ -95,10 +93,7 @@ class _FileManagerFilterSectionState extends State<FileManagerFilterSection> {
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             FilterDateRangeWidget(theme: theme),
-            FilterFileTypeWidget(
-              anchorKey: _fileTypeFilterAnchorKey,
-              theme: theme,
-            ),
+            FilterFileTypeWidget(theme: theme),
           ],
         ),
         // View toggle and filter status

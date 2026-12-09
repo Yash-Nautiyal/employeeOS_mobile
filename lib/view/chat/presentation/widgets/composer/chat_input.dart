@@ -41,13 +41,9 @@ class ChatInput extends StatefulWidget {
 class _ChatInputState extends State<ChatInput> {
   late final TextEditingController _controller =
       widget.controller ?? TextEditingController();
-  final _attachKey = GlobalKey();
-  final _attachLink = LayerLink();
-  final _attachPopup = ResponsivePopupController();
 
   @override
   void dispose() {
-    _attachPopup.hide();
     if (widget.controller == null) _controller.dispose();
     super.dispose();
   }
@@ -57,11 +53,6 @@ class _ChatInputState extends State<ChatInput> {
     if (text.isEmpty) return;
     widget.onSendText(text);
     _controller.clear();
-  }
-
-  void _attach(VoidCallback pick) {
-    _attachPopup.hide();
-    pick();
   }
 
   @override
@@ -159,11 +150,8 @@ class _ChatInputState extends State<ChatInput> {
 
   Widget _attachMenu() {
     return TextFieldTapRegion(
-        child: Popup(
-      popupAnchorKey: _attachKey,
-      layerLink: _attachLink,
-      popupController: _attachPopup,
-      preferredPosition: PopupPreferredPosition.top,
+        child: ResponsivePopupMenu(
+      position: PopupPosition.top,
       icon: SvgPicture.asset(
         'assets/icons/common/solid/ic-eva_attach-2-fill.svg',
         width: 24,
@@ -178,7 +166,7 @@ class _ChatInputState extends State<ChatInput> {
           child: ResponsivePopupItem(
             svgIcon: 'assets/icons/common/solid/ic-solar_gallery-add-bold.svg',
             title: 'Photo',
-            onTap: () => _attach(widget.onPickImage),
+            onTap: widget.onPickImage,
           ),
         ),
         Padding(
@@ -186,7 +174,7 @@ class _ChatInputState extends State<ChatInput> {
           child: ResponsivePopupItem(
             svgIcon: 'assets/icons/common/solid/ic-solar_file-text-bold.svg',
             title: 'File',
-            onTap: () => _attach(widget.onPickFile),
+            onTap: widget.onPickFile,
           ),
         ),
       ],
