@@ -40,8 +40,8 @@ class ResponsivePopupController {
 ///
 /// It opens and closes with the same scale and fade from its arrow tip. It
 /// closes on a tap outside, on back, when the anchor's route is popped or
-/// covered, and when a [PopupItem] inside it is tapped. Taps outside still
-/// reach what is under them.
+/// covered, when its anchor leaves the screen, and when a [PopupItem]
+/// inside it is tapped. Taps outside still reach what is under them.
 class ResponsivePopup extends StatefulWidget {
   const ResponsivePopup({
     super.key,
@@ -173,6 +173,7 @@ class _ResponsivePopupState extends State<ResponsivePopup> {
         maxHeight: widget.maxHeight,
         style: ResponsivePopupStyle.resolve(context, widget.style),
         onTapOutside: hide,
+        onAnchorHidden: hide,
         onDismissed: () {
           if (_closing) _removeEntry();
         },
@@ -306,6 +307,7 @@ class _PopupOverlay extends StatefulWidget {
     required this.maxHeight,
     required this.style,
     required this.onTapOutside,
+    required this.onAnchorHidden,
     required this.onDismissed,
     required this.onPlacement,
     required this.child,
@@ -320,6 +322,7 @@ class _PopupOverlay extends StatefulWidget {
   final double maxHeight;
   final ResolvedPopupStyle style;
   final VoidCallback onTapOutside;
+  final VoidCallback onAnchorHidden;
   final VoidCallback onDismissed;
   final ValueChanged<PopupPlacement> onPlacement;
   final Widget child;
@@ -395,6 +398,7 @@ class _PopupOverlayState extends State<_PopupOverlay>
           style: widget.style,
           animation: _animation,
           onPlacement: widget.onPlacement,
+          onAnchorHidden: widget.onAnchorHidden,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: widget.maxHeight),
             child: PopupBody(style: widget.style, child: widget.child),

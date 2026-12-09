@@ -9,8 +9,8 @@
   safe area and keyboard, and places itself again on rotation, keyboard
   changes and anchor moves.
 * Opens and closes with one scale-and-fade from the arrow tip, the same
-  duration and curve both ways. Closes on tap outside, item tap, back, and
-  when its page is popped or covered.
+  duration and curve both ways. Closes on tap outside, item tap, back, when
+  its page is popped or covered, and when its anchor leaves the screen.
 * `ResponsivePopupMenu`: icon or text button with a list of rows.
 * `PopupItem`: a row that closes its popup when tapped.
 * `ResponsivePopupStyle`: theme extension for fill, gradient, radius,

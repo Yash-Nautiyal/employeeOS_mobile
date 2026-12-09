@@ -524,4 +524,40 @@ void main() {
         of: find.byIcon(Icons.add), matching: find.byType(RichText)));
     expect(anchorIcon.text.style?.color, isNot(fg));
   });
+
+  testWidgets('closes when its anchor scrolls off screen', (tester) async {
+    setScreen(tester, portrait);
+    final c = ResponsivePopupController();
+    final scroll = ScrollController();
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: ListView(
+          controller: scroll,
+          children: [
+            const SizedBox(height: 300),
+            Align(
+              child: ResponsivePopupMenu(
+                controller: c,
+                icon: const Icon(Icons.more_vert),
+                items: [PopupItem(title: 'Item', onTap: () {})],
+              ),
+            ),
+            const SizedBox(height: 2000),
+          ],
+        ),
+      ),
+    ));
+    c.show();
+    await tester.pumpAndSettle();
+    // Partly scrolled: still open and following.
+    scroll.jumpTo(200);
+    await tester.pumpAndSettle();
+    expect(c.isShowing, isTrue);
+    scroll.jumpTo(800);
+    await tester.pump();
+    await tester.pump();
+    expect(c.isShowing, isFalse);
+    await tester.pumpAndSettle();
+    expect(find.text('Item'), findsNothing);
+  });
 }

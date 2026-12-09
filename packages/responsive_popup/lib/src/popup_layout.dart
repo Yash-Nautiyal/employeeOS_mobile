@@ -27,6 +27,7 @@ class PopupLayout extends SingleChildRenderObjectWidget {
     required this.style,
     required this.animation,
     this.onPlacement,
+    this.onAnchorHidden,
     super.child,
   });
 
@@ -40,6 +41,10 @@ class PopupLayout extends SingleChildRenderObjectWidget {
   final Animation<double> animation;
   final ValueChanged<PopupPlacement>? onPlacement;
 
+  /// Called once when the anchor leaves the visible screen, e.g. it
+  /// scrolled away or a rotation moved it off screen.
+  final VoidCallback? onAnchorHidden;
+
   @override
   RenderPopupLayout createRenderObject(BuildContext context) =>
       RenderPopupLayout(
@@ -52,6 +57,7 @@ class PopupLayout extends SingleChildRenderObjectWidget {
         style: style,
         animation: animation,
         onPlacement: onPlacement,
+        onAnchorHidden: onAnchorHidden,
       );
 
   @override
@@ -66,7 +72,8 @@ class PopupLayout extends SingleChildRenderObjectWidget {
       ..width = width
       ..style = style
       ..animation = animation
-      ..onPlacement = onPlacement;
+      ..onPlacement = onPlacement
+      ..onAnchorHidden = onAnchorHidden;
   }
 }
 
@@ -81,6 +88,7 @@ class RenderPopupLayout extends RenderShiftedBox {
     required ResolvedPopupStyle style,
     required Animation<double> animation,
     this.onPlacement,
+    this.onAnchorHidden,
   })  : _anchor = anchor,
         _screenSize = screenSize,
         _insets = insets,
@@ -151,6 +159,8 @@ class RenderPopupLayout extends RenderShiftedBox {
   }
 
   ValueChanged<PopupPlacement>? onPlacement;
+  VoidCallback? onAnchorHidden;
+  bool _hiddenReported = false;
 
   PopupPlacement? _placement;
   Rect? _anchorRect;
@@ -195,6 +205,7 @@ class RenderPopupLayout extends RenderShiftedBox {
     }
 
     var bounds = _insets.deflateRect(Offset.zero & _screenSize);
+    _reportIfHidden(anchor, bounds);
     final m = _style.screenMargin;
     bounds = Rect.fromLTRB(
       bounds.left + m,
@@ -229,6 +240,16 @@ class RenderPopupLayout extends RenderShiftedBox {
       _placement = placement;
       onPlacement?.call(placement);
     }
+  }
+
+  void _reportIfHidden(Rect anchor, Rect visible) {
+    final hidden = !visible.overlaps(anchor);
+    if (hidden && !_hiddenReported) {
+      // Not during layout: the owner may rebuild in response.
+      SchedulerBinding.instance
+          .addPostFrameCallback((_) => onAnchorHidden?.call());
+    }
+    _hiddenReported = hidden;
   }
 
   /// Lays out again next frame if the anchor moved or resized since the

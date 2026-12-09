@@ -17,7 +17,8 @@ side that fits, and animates open and closed from its arrow.
   own gradient, so it reads as one shape.
 - **One motion, both ways.** Scale and fade from the arrow tip, same
   duration and curve when opening and closing. Closing is always animated:
-  tap outside, item tap, back, page popped or covered.
+  tap outside, item tap, back, page popped or covered, anchor scrolled
+  or rotated off screen.
 - **Taps outside go through.** A tap outside closes the popup and still
   reaches what is under it.
 - **Themeable.** One `ThemeExtension` sets fill, gradient, text color, radius, padding,
