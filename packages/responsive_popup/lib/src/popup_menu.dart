@@ -15,6 +15,7 @@ class ResponsivePopupMenu extends StatelessWidget {
     this.position = PopupPosition.auto,
     this.offset = Offset.zero,
     this.width = 130,
+    this.maxHeight = double.infinity,
     this.isTextButton = false,
     this.style,
   });
@@ -30,6 +31,9 @@ class ResponsivePopupMenu extends StatelessWidget {
   final Offset offset;
   final double width;
 
+  /// Caps the menu's height; longer lists scroll.
+  final double maxHeight;
+
   /// A [TextButton] instead of an [IconButton].
   final bool isTextButton;
 
@@ -42,6 +46,7 @@ class ResponsivePopupMenu extends StatelessWidget {
       position: position,
       offset: offset,
       width: width,
+      maxHeight: maxHeight,
       style: style,
       anchorBuilder: (context, controller) => isTextButton
           ? TextButton(onPressed: controller.toggle, child: icon)

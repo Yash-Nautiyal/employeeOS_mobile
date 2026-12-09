@@ -10,6 +10,7 @@ class ResponsivePopupStyle extends ThemeExtension<ResponsivePopupStyle> {
   const ResponsivePopupStyle({
     this.color,
     this.gradient,
+    this.foregroundColor,
     this.borderRadius,
     this.padding,
     this.shadows,
@@ -26,6 +27,10 @@ class ResponsivePopupStyle extends ThemeExtension<ResponsivePopupStyle> {
 
   /// Painted over [color], arrow included. Defaults to none.
   final Gradient? gradient;
+
+  /// Text and icon color inside the popup, `PopupItem`s included.
+  /// Defaults to the theme's own colors.
+  final Color? foregroundColor;
 
   /// Corner radius of the body. Defaults to 12.
   final double? borderRadius;
@@ -69,6 +74,7 @@ class ResponsivePopupStyle extends ThemeExtension<ResponsivePopupStyle> {
     return ResolvedPopupStyle(
       color: s.color ?? theme.colorScheme.surface,
       gradient: s.gradient,
+      foregroundColor: s.foregroundColor,
       borderRadius: s.borderRadius ?? 12,
       padding:
           s.padding ?? const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
@@ -95,6 +101,7 @@ class ResponsivePopupStyle extends ThemeExtension<ResponsivePopupStyle> {
     return copyWith(
       color: other.color,
       gradient: other.gradient,
+      foregroundColor: other.foregroundColor,
       borderRadius: other.borderRadius,
       padding: other.padding,
       shadows: other.shadows,
@@ -111,6 +118,7 @@ class ResponsivePopupStyle extends ThemeExtension<ResponsivePopupStyle> {
   ResponsivePopupStyle copyWith({
     Color? color,
     Gradient? gradient,
+    Color? foregroundColor,
     double? borderRadius,
     EdgeInsets? padding,
     List<BoxShadow>? shadows,
@@ -124,6 +132,7 @@ class ResponsivePopupStyle extends ThemeExtension<ResponsivePopupStyle> {
     return ResponsivePopupStyle(
       color: color ?? this.color,
       gradient: gradient ?? this.gradient,
+      foregroundColor: foregroundColor ?? this.foregroundColor,
       borderRadius: borderRadius ?? this.borderRadius,
       padding: padding ?? this.padding,
       shadows: shadows ?? this.shadows,
@@ -143,6 +152,7 @@ class ResponsivePopupStyle extends ThemeExtension<ResponsivePopupStyle> {
     return ResponsivePopupStyle(
       color: Color.lerp(color, other.color, t),
       gradient: Gradient.lerp(gradient, other.gradient, t),
+      foregroundColor: Color.lerp(foregroundColor, other.foregroundColor, t),
       borderRadius: lerpDouble(borderRadius, other.borderRadius, t),
       padding: EdgeInsets.lerp(padding, other.padding, t),
       shadows: BoxShadow.lerpList(shadows, other.shadows, t),
@@ -162,6 +172,7 @@ class ResolvedPopupStyle {
   const ResolvedPopupStyle({
     required this.color,
     required this.gradient,
+    required this.foregroundColor,
     required this.borderRadius,
     required this.padding,
     required this.shadows,
@@ -175,6 +186,7 @@ class ResolvedPopupStyle {
 
   final Color color;
   final Gradient? gradient;
+  final Color? foregroundColor;
   final double borderRadius;
   final EdgeInsets padding;
   final List<BoxShadow> shadows;

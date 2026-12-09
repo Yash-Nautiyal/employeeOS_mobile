@@ -1,6 +1,8 @@
 ## 0.1.0
 
 * Initial release, moved out of employeeOS.
+* `maxHeight` caps a popup's height; longer content scrolls.
+* `ResponsivePopupStyle.foregroundColor` sets text and icon color inside.
 * `ResponsivePopup`: a popup with an arrow anchored to any widget. Measures
   itself, opens on the side asked for or flips to the opposite one, and
   clamps and scrolls when neither fits. Keeps clear of the screen edges,

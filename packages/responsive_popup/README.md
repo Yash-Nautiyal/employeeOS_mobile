@@ -20,7 +20,7 @@ side that fits, and animates open and closed from its arrow.
   tap outside, item tap, back, page popped or covered.
 - **Taps outside go through.** A tap outside closes the popup and still
   reaches what is under it.
-- **Themeable.** One `ThemeExtension` sets fill, gradient, radius, padding,
+- **Themeable.** One `ThemeExtension` sets fill, gradient, text color, radius, padding,
   shadow, arrow, gaps and timing app-wide.
 
 ## Usage
@@ -56,6 +56,10 @@ ResponsivePopup(
 )
 ```
 
+Set `maxHeight` on `ResponsivePopup` or `ResponsivePopupMenu` to cap the
+popup's height, padding included; longer content scrolls. The popup still
+shrinks to fit the screen.
+
 Pass a `ResponsivePopupController` to open or close it from elsewhere.
 `controller.placement` tells where it went.
 
@@ -83,6 +87,7 @@ Or pass `style:` to one popup.
 | --- | --- |
 | `color` | `colorScheme.surface` |
 | `gradient` | none |
+| `foregroundColor` | the theme's text and icon colors |
 | `borderRadius` | 12 |
 | `padding` | 12 vertical, 4 horizontal |
 | `shadows` | one soft drop shadow |
@@ -109,4 +114,4 @@ same rules elsewhere:
 ## Example
 
 `example/` has nine anchors at every edge, corner and the center, with
-controls for side, row count and width, and a text field for the keyboard.
+controls for side, row count, width and a height cap, and a text field for the keyboard.

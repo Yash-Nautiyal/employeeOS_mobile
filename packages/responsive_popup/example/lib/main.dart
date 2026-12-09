@@ -54,6 +54,7 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
   PopupPosition _position = PopupPosition.auto;
   int _rows = 4;
   bool _wide = false;
+  bool _capped = false;
   String _last = 'Tap an anchor';
 
   static const _anchors = [
@@ -74,6 +75,7 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
       child: ResponsivePopupMenu(
         position: _position,
         width: _wide ? 1000 : 180,
+        maxHeight: _capped ? 200 : double.infinity,
         icon: const Icon(Icons.more_horiz),
         items: [
           for (var i = 1; i <= _rows; i++)
@@ -99,6 +101,13 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
         actions: [
           ResponsivePopupMenu(
             icon: const Icon(Icons.add),
+            style: ResponsivePopupStyle(
+              gradient: LinearGradient(colors: [
+                theme.colorScheme.primary,
+                theme.colorScheme.tertiary,
+              ]),
+              foregroundColor: theme.colorScheme.onPrimary,
+            ),
             items: [
               for (final label in ['New chat', 'New group'])
                 Padding(
@@ -152,6 +161,11 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
                       title: const Text('Wider than the screen'),
                       value: _wide,
                       onChanged: (v) => setState(() => _wide = v),
+                    ),
+                    SwitchListTile(
+                      title: const Text('Cap height at 200'),
+                      value: _capped,
+                      onChanged: (v) => setState(() => _capped = v),
                     ),
                     const TextField(
                       decoration: InputDecoration(

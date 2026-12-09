@@ -455,4 +455,73 @@ void main() {
     expect(c.isShowing, isFalse);
     expect(find.text('Item 0'), findsNothing);
   });
+
+  testWidgets('maxHeight caps the popup and the list scrolls', (tester) async {
+    setScreen(tester, portrait);
+    final c = ResponsivePopupController();
+    var tapped = -1;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Align(
+          alignment: Alignment.topCenter,
+          child: ResponsivePopupMenu(
+            controller: c,
+            position: PopupPosition.bottom,
+            maxHeight: 200,
+            icon: const Icon(Icons.more_vert),
+            items: [
+              for (var i = 0; i < 20; i++)
+                SizedBox(
+                  height: 40,
+                  child: PopupItem(title: 'Item $i', onTap: () => tapped = i),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ));
+    c.show();
+    await tester.pumpAndSettle();
+    expect(c.placement!.rect.height, 200);
+    await tester.scrollUntilVisible(find.text('Item 19'), 40,
+        scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('Item 19'));
+    await tester.pumpAndSettle();
+    expect(tapped, 19);
+  });
+
+  testWidgets('foregroundColor colors text and icons', (tester) async {
+    const fg = Color(0xFF123456);
+    final c = ResponsivePopupController();
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: ResponsivePopup(
+            controller: c,
+            style: const ResponsivePopupStyle(foregroundColor: fg),
+            anchorBuilder: (_, c) =>
+                IconButton(onPressed: c.toggle, icon: const Icon(Icons.add)),
+            builder: (_) => Column(mainAxisSize: MainAxisSize.min, children: [
+              PopupItem(title: 'Item', onTap: () {}),
+              const Text('Plain'),
+              const Icon(Icons.star, key: Key('icon')),
+            ]),
+          ),
+        ),
+      ),
+    ));
+    c.show();
+    await tester.pumpAndSettle();
+    Color? textColor(String s) =>
+        tester.renderObject<RenderParagraph>(find.text(s)).text.style?.color;
+    expect(textColor('Item'), fg);
+    expect(textColor('Plain'), fg);
+    final icon = tester.widget<RichText>(find.descendant(
+        of: find.byKey(const Key('icon')), matching: find.byType(RichText)));
+    expect(icon.text.style?.color, fg);
+    // The anchor outside keeps the theme color.
+    final anchorIcon = tester.widget<RichText>(find.descendant(
+        of: find.byIcon(Icons.add), matching: find.byType(RichText)));
+    expect(anchorIcon.text.style?.color, isNot(fg));
+  });
 }

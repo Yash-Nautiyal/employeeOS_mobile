@@ -51,6 +51,7 @@ class ResponsivePopup extends StatefulWidget {
     this.position = PopupPosition.auto,
     this.offset = Offset.zero,
     this.width = 180,
+    this.maxHeight = double.infinity,
     this.style,
   });
 
@@ -74,6 +75,10 @@ class ResponsivePopup extends StatefulWidget {
 
   /// The popup's width, narrowed to fit the screen.
   final double width;
+
+  /// Caps the popup's height, padding included. Content taller than this
+  /// should scroll. The popup is still shortened to fit the screen.
+  final double maxHeight;
 
   /// Overrides the theme's [ResponsivePopupStyle].
   final ResponsivePopupStyle? style;
@@ -165,6 +170,7 @@ class _ResponsivePopupState extends State<ResponsivePopup> {
         position: widget.position,
         offset: widget.offset,
         width: widget.width,
+        maxHeight: widget.maxHeight,
         style: ResponsivePopupStyle.resolve(context, widget.style),
         onTapOutside: hide,
         onDismissed: () {
@@ -297,6 +303,7 @@ class _PopupOverlay extends StatefulWidget {
     required this.position,
     required this.offset,
     required this.width,
+    required this.maxHeight,
     required this.style,
     required this.onTapOutside,
     required this.onDismissed,
@@ -310,6 +317,7 @@ class _PopupOverlay extends StatefulWidget {
   final PopupPosition position;
   final Offset offset;
   final double width;
+  final double maxHeight;
   final ResolvedPopupStyle style;
   final VoidCallback onTapOutside;
   final VoidCallback onDismissed;
@@ -387,9 +395,9 @@ class _PopupOverlayState extends State<_PopupOverlay>
           style: widget.style,
           animation: _animation,
           onPlacement: widget.onPlacement,
-          child: PopupBody(
-            style: widget.style,
-            child: widget.child,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: widget.maxHeight),
+            child: PopupBody(style: widget.style, child: widget.child),
           ),
         ),
       ),
