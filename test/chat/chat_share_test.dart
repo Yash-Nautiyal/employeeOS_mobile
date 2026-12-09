@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:employeeos/core/share/share_cubit.dart';
-import 'package:employeeos/view/chat/presentation/pages/chat_share.dart';
+import 'package:employeeos/view/chat/presentation/utils/chat_share.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
@@ -19,8 +19,8 @@ void main() {
 
   group('chatShareToOpen', () {
     test('opens a pending chat share once there is a target', () {
-      expect(chatShareToOpen(chatShare, handled: null, hasTarget: true),
-          payload);
+      expect(
+          chatShareToOpen(chatShare, handled: null, hasTarget: true), payload);
     });
 
     test('waits for a target (new chat without a participant)', () {

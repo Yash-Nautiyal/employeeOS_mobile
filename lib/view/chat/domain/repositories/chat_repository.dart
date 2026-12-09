@@ -20,7 +20,8 @@ abstract class ChatRepository {
   Stream<Either<Failure, Conversation>> listenToMessages(String conversationId);
 
   /// Fetches available users to start a new chat with
-  Future<Either<Failure, List<Participant>>> getAvailableUsers(String currentUserId);
+  Future<Either<Failure, List<Participant>>> getAvailableUsers(
+      String currentUserId);
 
   /// Creates a new conversation and sends the first message
   Future<Either<Failure, String>> createConversation({

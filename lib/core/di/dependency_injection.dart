@@ -3,7 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:employeeos/core/di/service_locator.dart';
 import 'package:employeeos/view/chat/data/index.dart';
 import 'package:employeeos/view/chat/domain/index.dart';
-import 'package:employeeos/view/chat/presentation/index.dart';
 
 Future<void> initDependencies() async {
   // ---------------------------------------------------------------------------
@@ -49,18 +48,6 @@ Future<void> initDependencies() async {
     MarkConversationAsReadUseCase(sl<ChatRepository>()),
   );
 
-  // BLoC (Registered as a SINGLETON)
-  // We use a Singleton so the Portrait router and Landscape split-view share the exact same state.
-  // Memory leaks are prevented by manually firing ResetChatEvent when ChatView is disposed.
-  ServiceLocator.registerSingleton<ChatBloc>(
-    ChatBloc(
-      listenToConversations: sl<ListenToConversationsUseCase>(),
-      listenToMessages: sl<ListenToMessagesUseCase>(),
-      createConversation: sl<CreateConversationUseCase>(),
-      sendMessage: sl<SendMessageUseCase>(),
-      addReaction: sl<AddReactionUseCase>(),
-      getAvailableUsers: sl<GetAvailableUsersUseCase>(),
-      markConversationAsRead: sl<MarkConversationAsReadUseCase>(),
-    ),
-  );
+  // Chat blocs are created by the screens that own them (ChatScreen,
+  // ChatConversationScreen), so their streams close with those screens.
 }

@@ -88,7 +88,7 @@ class SystemMessage extends ChatMessage {
   }) : super(authorId: 'system', type: MessageType.system);
 }
 
-//-----------------------------------------------------------EXTRA MESSAGES MODELS----------------------------------------------------------- 
+//-----------------------------------------------------------EXTRA MESSAGES MODELS-----------------------------------------------------------
 
 /// An audio message.
 // class AudioMessage extends ChatMessage {

@@ -11,9 +11,14 @@ class Layout extends StatefulWidget {
   final String selectedItem;
   final Widget child;
 
+  /// False on sub-pages (e.g. a chat thread), so the left-edge swipe goes
+  /// back instead of opening the drawer. The menu button still opens it.
+  final bool drawerSwipeEnabled;
+
   const Layout({
     super.key,
     this.selectedItem = 'User',
+    this.drawerSwipeEnabled = true,
     required this.child,
   });
 
@@ -149,22 +154,25 @@ class _LayoutState extends State<Layout> with SingleTickerProviderStateMixin {
         // If pressed within 2 seconds, exit the app securely
         SystemNavigator.pop();
       },
-      child: SafeArea(
-        top: false,
-        child: Scaffold(
-          extendBodyBehindAppBar: true,
-          resizeToAvoidBottomInset: false,
-          appBar: isPortrait
-              ? HomeNav(
-                  theme: theme,
-                  dashboardPage: true,
-                )
-              : null,
-          drawerScrimColor: Colors.black54,
-          drawer: MenuDrawer(
-            selectedItem: selectedItem,
-          ),
-          body: Stack(
+      // SafeArea sits inside the Scaffold so its background, drawer and scrim
+      // still reach the screen edge behind the home indicator.
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        resizeToAvoidBottomInset: false,
+        appBar: isPortrait
+            ? HomeNav(
+                theme: theme,
+                dashboardPage: true,
+              )
+            : null,
+        drawerScrimColor: Colors.black54,
+        drawerEnableOpenDragGesture: widget.drawerSwipeEnabled,
+        drawer: MenuDrawer(
+          selectedItem: selectedItem,
+        ),
+        body: SafeArea(
+          top: false,
+          child: Stack(
             children: [
               // Main content with scroll detection for nested scrollables
               NotificationListener<ScrollNotification>(

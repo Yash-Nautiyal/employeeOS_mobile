@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
@@ -25,12 +26,7 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   Stream<Either<Failure, List<Conversation>>> listenToConversations(
       String userId) {
-    return remoteDataSource.listenToConversations(userId).map((models) {
-      return Right<Failure, List<Conversation>>(models);
-    }).handleError((error) {
-      return Left<Failure, List<Conversation>>(
-          ServerFailure(message: error.toString()));
-    });
+    return _either(remoteDataSource.listenToConversations(userId));
   }
 
   @override
@@ -46,12 +42,7 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   Stream<Either<Failure, Conversation>> listenToMessages(
       String conversationId) {
-    return remoteDataSource.listenToMessages(conversationId).map((model) {
-      return Right<Failure, Conversation>(model);
-    }).handleError((error) {
-      return Left<Failure, Conversation>(
-          ServerFailure(message: error.toString()));
-    });
+    return _either(remoteDataSource.listenToMessages(conversationId));
   }
 
   @override
@@ -143,4 +134,15 @@ class ChatRepositoryImpl implements ChatRepository {
       return Left(ServerFailure(message: e.toString()));
     }
   }
+
+  /// Data as Right, errors as Left, and the stream stays open.
+  /// (`handleError` would drop the error, so a failure never reached the UI.)
+  Stream<Either<Failure, T>> _either<T>(Stream<T> source) => source
+      // map first: the source is often a subtype stream (Stream<…Model>),
+      // which a transformer typed on T would reject at runtime.
+      .map<Either<Failure, T>>((data) => Right(data))
+      .transform(StreamTransformer.fromHandlers(
+        handleError: (error, _, sink) =>
+            sink.add(Left(ServerFailure(message: error.toString()))),
+      ));
 }

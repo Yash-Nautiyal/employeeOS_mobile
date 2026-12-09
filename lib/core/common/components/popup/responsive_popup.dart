@@ -41,6 +41,7 @@ class ResponsivePopupController {
 
   static const double _popupWidth = 180;
   static const double _popupHeight = 100;
+  /// Also the least room kept between a popup and the screen sides.
   static const double _gap = 8;
 
   /// Shows the popup.
@@ -164,8 +165,8 @@ class ResponsivePopupController {
       dx += manualOffset.dx;
       dy += manualOffset.dy;
       dx = dx.clamp(
-        -anchorPos.dx,
-        screenSize.width - anchorPos.dx - effectiveWidth,
+        _gap - anchorPos.dx,
+        screenSize.width - _gap - anchorPos.dx - effectiveWidth,
       );
       dy = dy.clamp(
         -anchorPos.dy,
@@ -191,8 +192,8 @@ class ResponsivePopupController {
             bestDy = -_popupHeight - _gap;
             final preferredDx = anchorSize.width / 2 - effectiveWidth / 2;
             bestDx = preferredDx.clamp(
-              -anchorPos.dx,
-              screenSize.width - anchorPos.dx - effectiveWidth,
+              _gap - anchorPos.dx,
+              screenSize.width - _gap - anchorPos.dx - effectiveWidth,
             );
             bestArrowOffset = ((anchorSize.width / 2 - bestDx) / effectiveWidth)
                 .clamp(0.0, 1.0);
@@ -203,8 +204,8 @@ class ResponsivePopupController {
             bestDy = anchorSize.height + _gap;
             final preferredDx = anchorSize.width / 2 - effectiveWidth / 2;
             bestDx = preferredDx.clamp(
-              -anchorPos.dx,
-              screenSize.width - anchorPos.dx - effectiveWidth,
+              _gap - anchorPos.dx,
+              screenSize.width - _gap - anchorPos.dx - effectiveWidth,
             );
             bestArrowOffset = ((anchorSize.width / 2 - bestDx) / effectiveWidth)
                 .clamp(0.0, 1.0);
@@ -263,8 +264,8 @@ class ResponsivePopupController {
         arrowSide = PopupArrowSide.bottom;
         final preferredDx = anchorSize.width / 2 - effectiveWidth / 2;
         dx = preferredDx.clamp(
-          -anchorPos.dx,
-          screenSize.width - anchorPos.dx - effectiveWidth,
+          _gap - anchorPos.dx,
+          screenSize.width - _gap - anchorPos.dx - effectiveWidth,
         );
         arrowOffset =
             ((anchorSize.width / 2 - dx) / effectiveWidth).clamp(0.0, 1.0);
@@ -275,8 +276,8 @@ class ResponsivePopupController {
         arrowSide = PopupArrowSide.top;
         final preferredDxB = anchorSize.width / 2 - effectiveWidth / 2;
         dx = preferredDxB.clamp(
-          -anchorPos.dx,
-          screenSize.width - anchorPos.dx - effectiveWidth,
+          _gap - anchorPos.dx,
+          screenSize.width - _gap - anchorPos.dx - effectiveWidth,
         );
         arrowOffset =
             ((anchorSize.width / 2 - dx) / effectiveWidth).clamp(0.0, 1.0);
