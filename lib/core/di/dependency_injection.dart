@@ -32,6 +32,12 @@ Future<void> initDependencies() async {
   ServiceLocator.registerSingleton<ListenToMessagesUseCase>(
     ListenToMessagesUseCase(sl<ChatRepository>()),
   );
+  ServiceLocator.registerSingleton<GetOlderMessagesUseCase>(
+    GetOlderMessagesUseCase(sl<ChatRepository>()),
+  );
+  ServiceLocator.registerSingleton<RefreshMessagesUseCase>(
+    RefreshMessagesUseCase(sl<ChatRepository>()),
+  );
   ServiceLocator.registerSingleton<SendMessageUseCase>(
     SendMessageUseCase(sl<ChatRepository>()),
   );

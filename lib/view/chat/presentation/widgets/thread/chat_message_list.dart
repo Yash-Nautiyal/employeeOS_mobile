@@ -21,6 +21,14 @@ class ChatMessageList extends StatefulWidget {
   final void Function(String localId) onRetry;
   final void Function(String localId) onDiscard;
 
+  /// Older messages exist than [messages]; [onLoadOlder] is called as the
+  /// top comes near.
+  final bool hasMore;
+
+  /// An older page is loading; a spinner shows at the top.
+  final bool loadingOlder;
+  final VoidCallback? onLoadOlder;
+
   const ChatMessageList({
     super.key,
     required this.messages,
@@ -32,6 +40,9 @@ class ChatMessageList extends StatefulWidget {
     this.pending = const [],
     required this.onRetry,
     required this.onDiscard,
+    this.hasMore = false,
+    this.loadingOlder = false,
+    this.onLoadOlder,
   });
 
   @override
@@ -59,7 +70,25 @@ class _ChatMessageListState extends State<ChatMessageList> {
   /// How far the list is pulled past the newest message, in pixels.
   final _pull = ValueNotifier<double>(0);
 
+  /// How close to the oldest loaded message the next page starts loading.
+  static const _loadOlderWithin = 600.0;
+
+  void _maybeLoadOlder() {
+    if (!mounted ||
+        !widget.hasMore ||
+        widget.loadingOlder ||
+        widget.onLoadOlder == null ||
+        !_controller.hasClients) {
+      return;
+    }
+    // Reversed list: what lies after the viewport is older.
+    if (_controller.position.extentAfter < _loadOlderWithin) {
+      widget.onLoadOlder!();
+    }
+  }
+
   void _onScroll() {
+    _maybeLoadOlder();
     if (_unseen > 0 && _atBottom) setState(() => _unseen = 0);
     // Reversed list: pulling up past the newest message goes below 0.
     _pull.value = _controller.hasClients
@@ -105,6 +134,8 @@ class _ChatMessageListState extends State<ChatMessageList> {
     if (widget.messages.isNotEmpty) {
       _stickyDate = formatDate(widget.messages.first.createdAt);
     }
+    // A short first page may not fill the screen, so nothing scrolls.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeLoadOlder());
   }
 
   @override
@@ -124,13 +155,20 @@ class _ChatMessageListState extends State<ChatMessageList> {
       _getallurls();
       _noteArrivals(oldWidget.messages);
     }
+    if (oldWidget.hasMore != widget.hasMore ||
+        oldWidget.loadingOlder != widget.loadingOlder) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _maybeLoadOlder());
+    }
   }
 
   /// New messages while scrolled up: theirs raise the pill, mine (just
   /// sent) bring the thread back down. Never jumps for theirs.
   void _noteArrivals(List<ChatMessage> old) {
     final seen = {for (final m in old) m.id};
-    final arrived = widget.messages.where((m) => !seen.contains(m.id));
+    // Older pages land above the oldest one; they are not arrivals.
+    final arrived = widget.messages.where((m) =>
+        !seen.contains(m.id) &&
+        (old.isEmpty || m.createdAt.isAfter(old.last.createdAt)));
     if (old.isNotEmpty) {
       _arrivals.addAll(arrived
           .where((m) => m.authorId != widget.currentUserId)
@@ -349,6 +387,19 @@ class _ChatMessageListState extends State<ChatMessageList> {
                         ));
                   }(),
                 ],
+                // Reversed list: last is the top, above the oldest message.
+                if (widget.loadingOlder)
+                  const Padding(
+                    key: ValueKey('loading-older'),
+                    padding: EdgeInsets.all(AppSpacing.section),
+                    child: Center(
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

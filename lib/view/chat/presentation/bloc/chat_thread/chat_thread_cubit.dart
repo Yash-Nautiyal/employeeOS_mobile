@@ -9,13 +9,16 @@ import 'package:employeeos/view/chat/presentation/bloc/chat_ui_action.dart';
 
 part 'chat_thread_state.dart';
 
-/// One open conversation: its live messages, sending and reactions.
+/// One open conversation: its live messages, older pages, sending and
+/// reactions.
 /// Created per thread, so a closed thread's stream can never leak into
 /// another one.
 class ChatThreadCubit extends Cubit<ChatThreadState> {
   final String conversationId;
   final String currentUserId;
   final ListenToMessagesUseCase listenToMessages;
+  final GetOlderMessagesUseCase getOlderMessages;
+  final RefreshMessagesUseCase refreshMessages;
   final SendMessageUseCase sendMessage;
   final AddReactionUseCase addReaction;
   final MarkConversationAsReadUseCase markConversationAsRead;
@@ -23,10 +26,22 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
   StreamSubscription? _subscription;
   int _nextLocalId = 0;
 
+  /// Only my messages sent since this opened settle pending ones, so loading
+  /// older pages can't. sendMessage stamps created_at with this device's clock.
+  final DateTime _openedAt = DateTime.now();
+
+  /// The first snapshot replaces what the list seeded; later ones merge.
+  bool _snapshotSeen = false;
+
+  /// After a failed older page, scrolling waits until then to ask again.
+  DateTime? _olderRetryAt;
+
   ChatThreadCubit({
     required this.conversationId,
     required this.currentUserId,
     required this.listenToMessages,
+    required this.getOlderMessages,
+    required this.refreshMessages,
     required this.sendMessage,
     required this.addReaction,
     required this.markConversationAsRead,
@@ -49,24 +64,153 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
         (failure) => emit(state.conversation == null
             ? state.copyWith(status: ChatThreadStatus.notFound)
             : state.copyWith(lastAction: ChatUIAction.error(failure.message))),
-        (conversation) {
-          final hadUnread = state.conversation != null &&
-              _theirs(conversation) > _theirs(state.conversation!);
-          emit(state.copyWith(
-            conversation: conversation,
-            status: ChatThreadStatus.loaded,
-            pending: _settle(state.pending, _mine(conversation)),
-          ));
-          // A new message from them while the thread is open is read.
-          if (hadUnread) {
-            markConversationAsRead(
-                conversationId: conversationId, userId: currentUserId);
-          }
-        },
+        _apply,
       );
     });
     markConversationAsRead(
         conversationId: conversationId, userId: currentUserId);
+  }
+
+  void _apply(ThreadUpdate update) {
+    switch (update) {
+      case ThreadSnapshot(:final conversation, :final hasMore):
+        final first = !_snapshotSeen;
+        _snapshotSeen = true;
+        _show(
+          // Later snapshots keep the older pages already loaded.
+          first
+              ? conversation.messages
+              : _merge(_messages, conversation.messages),
+          from: conversation,
+          hasMore: first ? hasMore : null,
+          markNew: !first,
+        );
+      case MessagesChanged(:final messages):
+        _show(_merge(_messages, messages), markNew: true);
+      case MessageRemoved(:final messageId):
+        _show([
+          for (final m in _messages)
+            if (m.dbId != messageId) m,
+        ]);
+      case ReactionChanged():
+        final target = _reactionTarget(update);
+        if (target != null) _refresh(target);
+    }
+  }
+
+  /// Loads the page before the oldest loaded message.
+  Future<void> loadOlder() async {
+    final retryAt = _olderRetryAt;
+    if (!state.hasMore ||
+        state.loadingOlder ||
+        _messages.isEmpty ||
+        (retryAt != null && DateTime.now().isBefore(retryAt))) {
+      return;
+    }
+    emit(state.copyWith(loadingOlder: true));
+    final result = await getOlderMessages(
+        conversationId: conversationId, before: _messages.first);
+    if (isClosed) return;
+    result.fold(
+      (failure) {
+        _olderRetryAt = DateTime.now().add(const Duration(seconds: 5));
+        emit(state.copyWith(
+          loadingOlder: false,
+          lastAction: ChatUIAction.error(failure.message),
+        ));
+      },
+      (page) {
+        _olderRetryAt = null;
+        _show(_merge(_messages, page.messages),
+            hasMore: page.hasMore, loadingOlder: false);
+      },
+    );
+  }
+
+  List<ChatMessage> get _messages =>
+      state.conversation?.messages ?? const <ChatMessage>[];
+
+  /// Emits [messages] as the thread; [from] gives a fresh header.
+  void _show(
+    List<ChatMessage> messages, {
+    Conversation? from,
+    bool? hasMore,
+    bool? loadingOlder,
+    bool markNew = false,
+  }) {
+    final before = state.conversation;
+    final header = from ?? before;
+    // A change before anything loaded; the first snapshot will have it.
+    if (header == null) return;
+    final conversation = Conversation(
+      id: header.id,
+      name: header.name,
+      participants: header.participants,
+      messages: messages,
+      type: header.type,
+      unreadCount: header.unreadCount,
+    );
+    emit(state.copyWith(
+      conversation: conversation,
+      status: ChatThreadStatus.loaded,
+      hasMore: hasMore,
+      loadingOlder: loadingOlder,
+      pending: _settle(state.pending, _mine(conversation)),
+    ));
+    // A new message from them while the thread is open is read.
+    if (markNew && before != null && _newFromThem(before, conversation)) {
+      markConversationAsRead(
+          conversationId: conversationId, userId: currentUserId);
+    }
+  }
+
+  bool _newFromThem(Conversation before, Conversation now) {
+    final seen = {for (final m in before.messages) m.dbId};
+    return now.messages
+        .any((m) => m.authorId != currentUserId && !seen.contains(m.dbId));
+  }
+
+  /// Replaces every part of each incoming message, oldest first. Parts of
+  /// one message keep their order.
+  static List<ChatMessage> _merge(
+      List<ChatMessage> current, List<ChatMessage> incoming) {
+    final replaced = {for (final m in incoming) m.dbId};
+    final all = [
+      for (final m in current)
+        if (!replaced.contains(m.dbId)) m,
+      ...incoming,
+    ];
+    // Same order as the server: created_at, then id.
+    final order = List.generate(all.length, (i) => i)
+      ..sort((a, b) {
+        final byTime = all[a].createdAt.compareTo(all[b].createdAt);
+        if (byTime != 0) return byTime;
+        final byId = all[a].dbId.compareTo(all[b].dbId);
+        return byId != 0 ? byId : a - b;
+      });
+    return [for (final i in order) all[i]];
+  }
+
+  /// The loaded message a reaction change is about, if any.
+  String? _reactionTarget(ReactionChanged change) {
+    for (final m in _messages) {
+      if (m.dbId == change.messageId ||
+          (change.reactionId != null &&
+              m.reactions.any((r) => r.id == change.reactionId))) {
+        return m.dbId;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _refresh(String messageId) async {
+    final result = await refreshMessages(
+        conversationId: conversationId, messageIds: [messageId]);
+    if (isClosed) return;
+    result.fold(
+      (failure) => _error(failure.message),
+      (messages) => _show(_merge(_messages, messages)),
+    );
   }
 
   /// Shows the message as pending at once, then sends it. Completes once
@@ -150,10 +294,12 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
   int get _mineNow =>
       state.conversation == null ? 0 : _mine(state.conversation!);
 
-  int _mine(Conversation c) =>
-      c.messages.where((m) => m.authorId == currentUserId).length;
-
-  int _theirs(Conversation c) => c.messages.length - _mine(c);
+  /// My messages since this opened; one per message, not per part.
+  int _mine(Conversation c) => {
+        for (final m in c.messages)
+          if (m.authorId == currentUserId && !m.createdAt.isBefore(_openedAt))
+            m.dbId,
+      }.length;
 
   PendingMessage? _pendingById(String localId) {
     for (final p in state.pending) {

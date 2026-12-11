@@ -40,9 +40,38 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  Stream<Either<Failure, Conversation>> listenToMessages(
+  Stream<Either<Failure, ThreadUpdate>> listenToMessages(
       String conversationId) {
     return _either(remoteDataSource.listenToMessages(conversationId));
+  }
+
+  @override
+  Future<Either<Failure, MessagePage>> getOlderMessages({
+    required String conversationId,
+    required ChatMessage before,
+  }) async {
+    try {
+      return Right(await remoteDataSource.getMessagesPage(
+        conversationId,
+        beforeCreatedAt: before.createdAt,
+        beforeId: before.dbId,
+      ));
+    } catch (e) {
+      return Left(ServerFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<ChatMessage>>> getMessagesByIds({
+    required String conversationId,
+    required List<String> messageIds,
+  }) async {
+    try {
+      return Right(
+          await remoteDataSource.getMessagesByIds(conversationId, messageIds));
+    } catch (e) {
+      return Left(ServerFailure(message: e.toString()));
+    }
   }
 
   @override

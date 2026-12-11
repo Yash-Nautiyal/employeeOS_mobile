@@ -16,7 +16,16 @@ Conversation conv(String id,
 
 class FakeChatRepository implements ChatRepository {
   final inbox = StreamController<Either<Failure, List<Conversation>>>();
-  final threads = <String, StreamController<Either<Failure, Conversation>>>{};
+  final threads = <String, StreamController<Either<Failure, ThreadUpdate>>>{};
+
+  /// What getOlderMessages answers, and the cursors it was asked with.
+  Either<Failure, MessagePage> olderResult =
+      const Right(MessagePage(messages: [], hasMore: false));
+  final olderBefore = <String>[];
+
+  /// What getMessagesByIds answers, and the ids it was asked for.
+  Either<Failure, List<ChatMessage>> byIdsResult = const Right([]);
+  final refreshed = <List<String>>[];
   final markedRead = <String>[];
   Either<Failure, void> sendResult = const Right(null);
   Either<Failure, String> createResult = const Right('new-id');
@@ -30,8 +39,23 @@ class FakeChatRepository implements ChatRepository {
       inbox.stream;
 
   @override
-  Stream<Either<Failure, Conversation>> listenToMessages(String id) =>
+  Stream<Either<Failure, ThreadUpdate>> listenToMessages(String id) =>
       (threads[id] = StreamController()).stream;
+
+  @override
+  Future<Either<Failure, MessagePage>> getOlderMessages(
+      {required String conversationId, required ChatMessage before}) async {
+    olderBefore.add(before.dbId);
+    return olderResult;
+  }
+
+  @override
+  Future<Either<Failure, List<ChatMessage>>> getMessagesByIds(
+      {required String conversationId,
+      required List<String> messageIds}) async {
+    refreshed.add(messageIds);
+    return byIdsResult;
+  }
 
   @override
   Future<Either<Failure, void>> markConversationAsRead(

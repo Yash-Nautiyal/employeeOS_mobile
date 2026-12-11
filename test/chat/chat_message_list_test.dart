@@ -336,4 +336,71 @@ void main() {
     expect(find.text('3 files'), findsNothing);
     expect(find.text('cap'), findsOneWidget);
   });
+
+  group('older pages', () {
+    Widget list(List<ChatMessage> msgs,
+            {bool loading = false, VoidCallback? onLoadOlder}) =>
+        MaterialApp(
+          home: Scaffold(
+            body: ChatMessageList(
+              messages: msgs,
+              theme: ThemeData.dark(),
+              currentUserId: 'me',
+              participants: const [],
+              onSwipeMessage: (_) {},
+              onReact: (_, __) {},
+              onRetry: (_) {},
+              onDiscard: (_) {},
+              hasMore: true,
+              loadingOlder: loading,
+              onLoadOlder: onLoadOlder,
+            ),
+          ),
+        );
+
+    testWidgets('scrolling near the top asks for more; a spinner shows',
+        (tester) async {
+      var asked = 0;
+      await tester.pumpWidget(list(messages, onLoadOlder: () => asked++));
+      await tester.pump();
+      expect(asked, 0, reason: 'the newest messages fill the screen');
+      // Reversed: dragging down goes back in time.
+      await tester.drag(find.byType(ListView), const Offset(0, 5000));
+      await tester.pumpAndSettle();
+      expect(asked, greaterThan(0));
+
+      await tester.pumpWidget(list(messages, loading: true));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
+    testWidgets('a thread too short to scroll asks at once', (tester) async {
+      var asked = 0;
+      await tester.pumpWidget(
+          list(messages.take(2).toList(), onLoadOlder: () => asked++));
+      await tester.pump();
+      expect(asked, 1);
+    });
+
+    testWidgets('an older page keeps the view still and raises no pill',
+        (tester) async {
+      final theirs = [
+        for (var i = 0; i < 40; i++)
+          TextMessage(
+            id: 't$i',
+            authorId: 'ann',
+            createdAt: DateTime(2026, 5, 1).add(Duration(minutes: i * 5)),
+            text: 't$i',
+          ),
+      ].reversed.toList();
+      await tester.pumpWidget(list(theirs.take(20).toList()));
+      await tester.drag(find.byType(ListView), const Offset(0, 300));
+      await tester.pumpAndSettle();
+      final before = tester.getRect(find.text('t30'));
+
+      await tester.pumpWidget(list(theirs));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.text('t30')), before);
+      expect(find.textContaining('new message'), findsNothing);
+    });
+  });
 }

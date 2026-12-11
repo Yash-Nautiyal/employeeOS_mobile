@@ -51,11 +51,19 @@ final class ChatThreadState extends Equatable {
   /// Oldest first.
   final List<PendingMessage> pending;
 
+  /// Older messages exist than the ones loaded.
+  final bool hasMore;
+
+  /// An older page is on its way.
+  final bool loadingOlder;
+
   const ChatThreadState({
     this.conversation,
     this.status = ChatThreadStatus.loading,
     this.lastAction,
     this.pending = const [],
+    this.hasMore = false,
+    this.loadingOlder = false,
   });
 
   ChatThreadState copyWith({
@@ -63,15 +71,20 @@ final class ChatThreadState extends Equatable {
     ChatThreadStatus? status,
     ChatUIAction? lastAction,
     List<PendingMessage>? pending,
+    bool? hasMore,
+    bool? loadingOlder,
   }) {
     return ChatThreadState(
       conversation: conversation ?? this.conversation,
       status: status ?? this.status,
       lastAction: lastAction ?? this.lastAction,
       pending: pending ?? this.pending,
+      hasMore: hasMore ?? this.hasMore,
+      loadingOlder: loadingOlder ?? this.loadingOlder,
     );
   }
 
   @override
-  List<Object?> get props => [conversation, status, lastAction, pending];
+  List<Object?> get props =>
+      [conversation, status, lastAction, pending, hasMore, loadingOlder];
 }

@@ -6,6 +6,7 @@ import 'package:path/path.dart' as path;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:employeeos/core/index.dart';
+import 'package:employeeos/view/chat/data/models/chat_message_model.dart';
 import 'package:employeeos/view/chat/data/models/conversation_model.dart';
 import 'package:employeeos/view/chat/domain/index.dart';
 
@@ -13,7 +14,22 @@ abstract class ChatRemoteDataSource {
   Future<List<ConversationModel>> getConversations(String userId);
   Stream<List<ConversationModel>> listenToConversations(String userId);
   Future<ConversationModel> getConversationById(String conversationId);
-  Stream<ConversationModel> listenToMessages(String conversationId);
+
+  /// The conversation with only its newest page of messages.
+  Future<ThreadSnapshot> getConversationPage(String conversationId);
+
+  /// The page of messages before the cursor (created_at, id), oldest first.
+  Future<MessagePage> getMessagesPage(
+    String conversationId, {
+    required DateTime beforeCreatedAt,
+    required String beforeId,
+  });
+
+  /// These messages, if they belong to the conversation; oldest first.
+  Future<List<ChatMessage>> getMessagesByIds(
+      String conversationId, List<String> messageIds);
+
+  Stream<ThreadUpdate> listenToMessages(String conversationId);
   Future<List<Participant>> getAvailableUsers(String currentUserId);
 
   Future<String> createConversation({
@@ -131,26 +147,86 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     return ConversationModel.fromJson(response as Map<String, dynamic>);
   }
 
+  /// Messages per page; the RPCs cap it at 100.
+  static const pageSize = 30;
+
+  static List<ChatMessage> _messages(Object? rows) => [
+        for (final m in (rows as List<dynamic>? ?? const []))
+          ...ChatMessageMapper.fromJson(m as Map<String, dynamic>),
+      ];
+
   @override
-  Stream<ConversationModel> listenToMessages(String conversationId) {
-    late StreamController<ConversationModel> controller;
+  Future<ThreadSnapshot> getConversationPage(String conversationId) async {
+    final response = await supabase.rpc(
+      'get_conversation_page',
+      params: {'p_conversation_id': conversationId, 'p_limit': pageSize},
+    );
+    if (response == null) {
+      throw Exception('Conversation not found');
+    }
+    final json = response as Map<String, dynamic>;
+    return ThreadSnapshot(ConversationModel.fromJson(json),
+        hasMore: json['has_more'] == true);
+  }
+
+  @override
+  Future<MessagePage> getMessagesPage(
+    String conversationId, {
+    required DateTime beforeCreatedAt,
+    required String beforeId,
+  }) async {
+    final response = await supabase.rpc('get_messages_page', params: {
+      'p_conversation_id': conversationId,
+      'p_limit': pageSize,
+      'p_before_created_at': beforeCreatedAt.toUtc().toIso8601String(),
+      'p_before_id': beforeId,
+    }) as Map<String, dynamic>;
+    return MessagePage(
+      messages: _messages(response['messages']),
+      hasMore: response['has_more'] == true,
+    );
+  }
+
+  @override
+  Future<List<ChatMessage>> getMessagesByIds(
+      String conversationId, List<String> messageIds) async {
+    final response = await supabase.rpc('get_messages_by_ids', params: {
+      'p_conversation_id': conversationId,
+      'p_message_ids': messageIds,
+    });
+    return _messages(response);
+  }
+
+  @override
+  Stream<ThreadUpdate> listenToMessages(String conversationId) {
+    late StreamController<ThreadUpdate> controller;
     RealtimeChannel? channel;
 
-    Future<void> fetchAndEmit() async {
-      print('Fetching conversation $conversationId due to change ');
+    Future<void> emit(Future<ThreadUpdate?> Function() load) async {
       try {
-        final conversation = await getConversationById(conversationId);
-        if (!controller.isClosed) {
-          controller.add(conversation);
-        }
+        final update = await load();
+        if (update != null && !controller.isClosed) controller.add(update);
       } catch (e) {
         if (!controller.isClosed) controller.addError(e);
       }
     }
 
-    controller = StreamController<ConversationModel>(
+    void snapshot() => emit(() => getConversationPage(conversationId));
+
+    // Only the changed message, not the whole thread.
+    void refresh(Object? messageId) {
+      if (messageId == null) return;
+      emit(() async {
+        final messages =
+            await getMessagesByIds(conversationId, [messageId.toString()]);
+        // Empty: the message is in another conversation.
+        return messages.isEmpty ? null : MessagesChanged(messages);
+      });
+    }
+
+    controller = StreamController<ThreadUpdate>(
       onListen: () {
-        fetchAndEmit();
+        snapshot();
 
         channel = supabase.channel('thread_$conversationId')
           ..onPostgresChanges(
@@ -162,24 +238,47 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
               column: 'conversation_id',
               value: conversationId,
             ),
-            callback: (payload) => fetchAndEmit(),
+            callback: (payload) {
+              if (payload.eventType == PostgresChangeEvent.delete) {
+                final id = payload.oldRecord['id'];
+                if (id != null && !controller.isClosed) {
+                  controller.add(MessageRemoved(id.toString()));
+                }
+              } else {
+                refresh(payload.newRecord['id']);
+              }
+            },
           )
+          // message_reactions has no conversation_id to filter on; the
+          // thread ignores reactions on messages it hasn't loaded.
           ..onPostgresChanges(
             event: PostgresChangeEvent.all,
             schema: 'public',
             table: 'message_reactions',
             callback: (payload) {
-              print('Got reaction change: $payload');
-              fetchAndEmit();
-            }, // Emits on reaction changes
+              final row = payload.eventType == PostgresChangeEvent.delete
+                  ? payload.oldRecord
+                  : payload.newRecord;
+              if (!controller.isClosed) {
+                controller.add(ReactionChanged(
+                  messageId: row['message_id']?.toString(),
+                  reactionId: row['id']?.toString(),
+                ));
+              }
+            },
           )
+          // Unfiltered too; refresh drops other conversations' messages.
           ..onPostgresChanges(
-            event: PostgresChangeEvent.all,
+            event: PostgresChangeEvent.insert,
             schema: 'public',
             table: 'attachments',
-            callback: (payload) => fetchAndEmit(),
+            callback: (payload) => refresh(payload.newRecord['message_id']),
           )
-          ..subscribe();
+          ..subscribe((status, _) {
+            // Catch up on anything sent before the channel joined, or while
+            // it was disconnected.
+            if (status == RealtimeSubscribeStatus.subscribed) snapshot();
+          });
       },
       onCancel: () {
         channel?.unsubscribe();

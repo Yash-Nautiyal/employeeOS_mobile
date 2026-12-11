@@ -16,8 +16,21 @@ abstract class ChatRepository {
   /// Fetches a specific conversation by ID
   Future<Either<Failure, Conversation>> getConversationById(String id);
 
-  /// Streams real-time updates for a specific conversation (new messages, typing status, reactions)
-  Stream<Either<Failure, Conversation>> listenToMessages(String conversationId);
+  /// Follows one conversation: a [ThreadSnapshot] of its newest page first,
+  /// then each change to its messages and reactions.
+  Stream<Either<Failure, ThreadUpdate>> listenToMessages(String conversationId);
+
+  /// The page of messages just before [before], oldest first.
+  Future<Either<Failure, MessagePage>> getOlderMessages({
+    required String conversationId,
+    required ChatMessage before,
+  });
+
+  /// These messages (database ids) as they are now, if in the conversation.
+  Future<Either<Failure, List<ChatMessage>>> getMessagesByIds({
+    required String conversationId,
+    required List<String> messageIds,
+  });
 
   /// Fetches available users to start a new chat with
   Future<Either<Failure, List<Participant>>> getAvailableUsers(

@@ -51,6 +51,8 @@ class ChatConversationScreen extends StatelessWidget {
         conversationId: id,
         currentUserId: userId,
         listenToMessages: sl<ListenToMessagesUseCase>(),
+        getOlderMessages: sl<GetOlderMessagesUseCase>(),
+        refreshMessages: sl<RefreshMessagesUseCase>(),
         sendMessage: sl<SendMessageUseCase>(),
         addReaction: sl<AddReactionUseCase>(),
         markConversationAsRead: sl<MarkConversationAsReadUseCase>(),
@@ -268,6 +270,8 @@ class _ConversationViewState extends State<_ConversationView> {
     Conversation? conversation;
     ChatThreadStatus? threadStatus;
     List<PendingMessage> pending = const [];
+    var hasMore = false;
+    var loadingOlder = false;
     Participant? picked;
     if (widget.isNewChat) {
       picked = context.watch<NewChatCubit>().state.participant;
@@ -276,6 +280,8 @@ class _ConversationViewState extends State<_ConversationView> {
       conversation = thread.conversation;
       threadStatus = thread.status;
       pending = thread.pending;
+      hasMore = thread.hasMore;
+      loadingOlder = thread.loadingOlder;
     }
 
     final status = conversation?.type == ConversationType.oneToOne
@@ -303,6 +309,9 @@ class _ConversationViewState extends State<_ConversationView> {
               pending: pending,
               onRetry: (id) => context.read<ChatThreadCubit>().retry(id),
               onDiscard: (id) => context.read<ChatThreadCubit>().discard(id),
+              hasMore: hasMore,
+              loadingOlder: loadingOlder,
+              onLoadOlder: () => context.read<ChatThreadCubit>().loadOlder(),
               theme: theme,
             );
     } else if (threadStatus == ChatThreadStatus.loading) {

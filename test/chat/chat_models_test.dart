@@ -14,7 +14,7 @@ void main() {
         'created_at': '2026-01-01T10:00:00Z',
         'body': 'look',
         'message_reactions': [
-          {'user_id': 'u2', 'emoji': '👍'}
+          {'id': 'r1', 'user_id': 'u2', 'emoji': '👍'}
         ],
         'attachments': [
           {
@@ -32,6 +32,7 @@ void main() {
       expect((msgs[0] as ImageMessage).size, 12);
       expect(msgs[0].reactions, isEmpty);
       expect(msgs[2].reactions.single.emoji, '👍');
+      expect(msgs[2].reactions.single.id, 'r1');
     });
 
     test('attachment-only message puts reactions on first attachment', () {
