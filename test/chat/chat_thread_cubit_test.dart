@@ -238,10 +238,16 @@ void main() {
       push(ThreadSnapshot(thread([]), hasMore: false));
       await pumpEventQueue();
       expect(repo.markedRead, ['a']);
+      // Inside the window after opening: held, then written once at its end.
       push(MessagesChanged([msg('x', 9)]));
+      push(MessagesChanged([msg('y', 10)]));
       await pumpEventQueue();
+      expect(repo.markedRead, ['a']);
+      await Future<void>.delayed(
+          ChatThreadCubit.markReadEvery + const Duration(milliseconds: 50));
       expect(repo.markedRead, ['a', 'a']);
       // An edit to a message already shown is not new.
+      await Future<void>.delayed(ChatThreadCubit.markReadEvery);
       push(MessagesChanged([msg('x', 9)]));
       await pumpEventQueue();
       expect(repo.markedRead, ['a', 'a']);

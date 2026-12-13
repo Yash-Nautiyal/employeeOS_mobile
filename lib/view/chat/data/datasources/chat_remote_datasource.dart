@@ -5,7 +5,6 @@ import 'package:mime/mime.dart';
 import 'package:path/path.dart' as path;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:employeeos/core/index.dart';
 import 'package:employeeos/view/chat/data/models/chat_message_model.dart';
 import 'package:employeeos/view/chat/data/models/conversation_model.dart';
 import 'package:employeeos/view/chat/domain/index.dart';
@@ -66,10 +65,9 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
 
   @override
   Future<List<ConversationModel>> getConversations(String userId) async {
-    final response = await supabase.rpc(
-      'get_user_conversations',
-      params: {'p_user_id': userId},
-    );
+    // The signed-in user's inbox (auth.uid() on the server); each
+    // conversation carries only its newest message.
+    final response = await supabase.rpc('get_inbox');
 
     final List<dynamic> data = response as List<dynamic>;
 
@@ -82,6 +80,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
   Stream<List<ConversationModel>> listenToConversations(String userId) {
     late StreamController<List<ConversationModel>> controller;
     RealtimeChannel? channel;
+    Timer? reload;
 
     Future<void> fetchAndEmit() async {
       try {
@@ -94,22 +93,29 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       }
     }
 
+    // One send fires a message event, then one per attachment row; reload
+    // the inbox once for the whole burst.
+    void scheduleReload() {
+      reload?.cancel();
+      reload = Timer(inboxDebounce, fetchAndEmit);
+    }
+
     controller = StreamController<List<ConversationModel>>(
       onListen: () {
-        fetchAndEmit(); // Initial fetch
+        fetchAndEmit();
 
         channel = supabase.channel('inbox_updates_$userId')
           ..onPostgresChanges(
             event: PostgresChangeEvent.all,
             schema: 'public',
             table: 'messages',
-            callback: (payload) => fetchAndEmit(),
+            callback: (payload) => scheduleReload(),
           )
           ..onPostgresChanges(
             event: PostgresChangeEvent.all,
             schema: 'public',
             table: 'attachments',
-            callback: (payload) => fetchAndEmit(),
+            callback: (payload) => scheduleReload(),
           )
           ..onPostgresChanges(
             event: PostgresChangeEvent.all,
@@ -120,11 +126,12 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
               column: 'user_id',
               value: userId,
             ),
-            callback: (payload) => fetchAndEmit(),
+            callback: (payload) => scheduleReload(),
           )
           ..subscribe();
       },
       onCancel: () {
+        reload?.cancel();
         channel?.unsubscribe();
         controller.close();
       },
@@ -134,21 +141,21 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
   }
 
   @override
-  Future<ConversationModel> getConversationById(String conversationId) async {
-    final response = await supabase.rpc(
-      'get_conversation_by_id',
-      params: {'p_conversation_id': conversationId},
-    );
-
-    if (response == null) {
-      throw Exception('Conversation not found');
-    }
-
-    return ConversationModel.fromJson(response as Map<String, dynamic>);
-  }
+  Future<ConversationModel> getConversationById(String conversationId) async =>
+      (await getConversationPage(conversationId)).conversation
+          as ConversationModel;
 
   /// Messages per page; the RPCs cap it at 100.
   static const pageSize = 30;
+
+  static const inboxDebounce = Duration(milliseconds: 300);
+
+  /// Realtime events for one message (it, then each attachment row) within
+  /// this window are fetched in one call.
+  static const refreshBatch = Duration(milliseconds: 150);
+
+  /// How long the thread waits for realtime to join before loading anyway.
+  static const joinTimeout = Duration(seconds: 5);
 
   static List<ChatMessage> _messages(Object? rows) => [
         for (final m in (rows as List<dynamic>? ?? const []))
@@ -201,6 +208,10 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
   Stream<ThreadUpdate> listenToMessages(String conversationId) {
     late StreamController<ThreadUpdate> controller;
     RealtimeChannel? channel;
+    Timer? joinWait;
+    Timer? refreshWait;
+    final refreshIds = <String>{};
+    var loaded = false;
 
     Future<void> emit(Future<ThreadUpdate?> Function() load) async {
       try {
@@ -211,22 +222,35 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       }
     }
 
-    void snapshot() => emit(() => getConversationPage(conversationId));
+    void snapshot() {
+      loaded = true;
+      joinWait?.cancel();
+      emit(() => getConversationPage(conversationId));
+    }
 
-    // Only the changed message, not the whole thread.
+    // Only the changed messages, not the whole thread.
     void refresh(Object? messageId) {
       if (messageId == null) return;
-      emit(() async {
-        final messages =
-            await getMessagesByIds(conversationId, [messageId.toString()]);
-        // Empty: the message is in another conversation.
-        return messages.isEmpty ? null : MessagesChanged(messages);
+      refreshIds.add(messageId.toString());
+      refreshWait ??= Timer(refreshBatch, () {
+        refreshWait = null;
+        final ids = refreshIds.toList();
+        refreshIds.clear();
+        emit(() async {
+          final messages = await getMessagesByIds(conversationId, ids);
+          // Empty: the messages are in another conversation.
+          return messages.isEmpty ? null : MessagesChanged(messages);
+        });
       });
     }
 
     controller = StreamController<ThreadUpdate>(
       onListen: () {
-        snapshot();
+        // The load waits for realtime to join, so nothing sent in between is
+        // missed; without realtime it still loads.
+        joinWait = Timer(joinTimeout, () {
+          if (!loaded) snapshot();
+        });
 
         channel = supabase.channel('thread_$conversationId')
           ..onPostgresChanges(
@@ -275,12 +299,21 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
             callback: (payload) => refresh(payload.newRecord['message_id']),
           )
           ..subscribe((status, _) {
-            // Catch up on anything sent before the channel joined, or while
-            // it was disconnected.
-            if (status == RealtimeSubscribeStatus.subscribed) snapshot();
+            switch (status) {
+              // First join, or back after a drop: (re)load to catch up.
+              case RealtimeSubscribeStatus.subscribed:
+                snapshot();
+              case RealtimeSubscribeStatus.channelError ||
+                    RealtimeSubscribeStatus.timedOut:
+                if (!loaded) snapshot();
+              case RealtimeSubscribeStatus.closed:
+                break;
+            }
           });
       },
       onCancel: () {
+        joinWait?.cancel();
+        refreshWait?.cancel();
         channel?.unsubscribe();
         controller.close();
       },
@@ -291,12 +324,16 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
 
   @override
   Future<List<Participant>> getAvailableUsers(String currentUserId) async {
-    final allusers = await UserInfoService().fetchAllUsers();
+    // Only what the online strip and the picker show; no email or phone.
+    final rows = await supabase
+        .from('user_info')
+        .select('id, full_name, avatar_url, status')
+        .neq('id', currentUserId)
+        .order('full_name');
 
-    // Map them directly into your clean Participant models here in the data layer!
-    return allusers.where((user) => user.id != currentUserId).map((user) {
+    return rows.map((user) {
       ParticipantStatus status = ParticipantStatus.offline;
-      switch (user.status?.toLowerCase()) {
+      switch ((user['status'] as String?)?.toLowerCase()) {
         case 'online':
           status = ParticipantStatus.online;
           break;
@@ -309,10 +346,10 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       }
 
       return Participant(
-        id: user.id,
-        name: user.fullName,
+        id: user['id'] as String,
+        name: user['full_name'] as String? ?? '',
         status: status,
-        avatarUrl: user.avatarUrl ?? '',
+        avatarUrl: user['avatar_url'] as String? ?? '',
       );
     }).toList();
   }
@@ -326,38 +363,16 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     bool isGroup = false,
     String? groupName,
   }) async {
-    // 1. Create the conversation record
-    final convRes = await supabase
-        .from('conversations')
-        .insert({
-          'is_group': isGroup,
-          'name': groupName,
-        })
-        .select('id')
-        .single();
+    // Conversation, group row and participants in one transaction; the
+    // signed-in user is added on the server. An existing one-to-one chat
+    // comes back instead of a duplicate.
+    final conversationId = (await supabase.rpc('create_conversation', params: {
+      'p_participant_ids': participantIds,
+      'p_is_group': isGroup,
+      'p_group_name': groupName,
+    }))
+        .toString();
 
-    final String conversationId = convRes['id'].toString();
-
-    // 2. Add group details if it's a group chat
-    if (isGroup) {
-      await supabase.from('groups').insert({
-        'conversation_id': conversationId,
-        'group_name': groupName,
-      });
-    }
-
-    // 3. Add all participants (ensure the author is included)
-    final Set<String> allParticipants = {...participantIds, authorId};
-    final participantData = allParticipants
-        .map((id) => {
-              'conversation_id': conversationId,
-              'participant_id': id,
-            })
-        .toList();
-
-    await supabase.from('conversation_participants').insert(participantData);
-
-    // 4. Send the first message (Reuses your existing method which handles attachments!)
     await sendMessage(
       conversationId: conversationId,
       authorId: authorId,
@@ -365,7 +380,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       attachments: attachments,
     );
 
-    return conversationId; // Return ID so UI can route to it
+    return conversationId;
   }
 
   @override
@@ -379,14 +394,14 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     final uploadedAttachments = <Map<String, dynamic>>[];
 
     if (attachments != null && attachments.isNotEmpty) {
-      for (final file in attachments) {
+      for (final (i, file) in attachments.indexed) {
         final fileName = path.basename(file.path);
         final fileExt = path.extension(file.path).replaceAll('.', '');
         final mimeType =
             lookupMimeType(file.path) ?? 'application/octet-stream';
 
         final storagePath =
-            '$conversationId/${DateTime.now().millisecondsSinceEpoch}.$fileExt';
+            '$conversationId/${DateTime.now().millisecondsSinceEpoch}_$i.$fileExt';
 
         await supabase.storage.from('chat_attachment').upload(
               storagePath,
@@ -414,7 +429,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       'body': text ?? '',
       'parent_id': replyTo,
       'content_type': uploadedAttachments.isNotEmpty ? 'media' : 'text',
-      'created_at': DateTime.now().toUtc().toIso8601String(),
+      // created_at comes from the server clock.
     };
 
     final insertedMessage = await supabase
@@ -442,10 +457,9 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
     required String emoji,
     required String userId,
   }) async {
-    // Atomic RPC call prevents race conditions
+    // Reacts as the signed-in user (auth.uid() on the server).
     await supabase.rpc('toggle_chat_reaction', params: {
       'p_message_id': messageId,
-      'p_user_id': userId,
       'p_emoji': emoji,
     });
   }

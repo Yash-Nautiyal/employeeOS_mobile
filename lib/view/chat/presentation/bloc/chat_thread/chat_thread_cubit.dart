@@ -27,14 +27,24 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
   int _nextLocalId = 0;
 
   /// Only my messages sent since this opened settle pending ones, so loading
-  /// older pages can't. sendMessage stamps created_at with this device's clock.
-  final DateTime _openedAt = DateTime.now();
+  /// older pages can't. created_at is the server's clock, so allow for this
+  /// device's clock running ahead of it.
+  /// shortcut: a device clock more than 10 min fast still strands pending
+  /// sends; compare against a server timestamp if that shows up.
+  final DateTime _openedAt =
+      DateTime.now().subtract(const Duration(minutes: 10));
 
   /// The first snapshot replaces what the list seeded; later ones merge.
   bool _snapshotSeen = false;
 
   /// After a failed older page, scrolling waits until then to ask again.
   DateTime? _olderRetryAt;
+
+  /// At most one read receipt per window; a message that lands inside it
+  /// gets one more write when it ends.
+  static const markReadEvery = Duration(seconds: 3);
+  Timer? _markReadWait;
+  bool _markReadAgain = false;
 
   ChatThreadCubit({
     required this.conversationId,
@@ -67,8 +77,23 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
         _apply,
       );
     });
+    _markRead();
+  }
+
+  void _markRead() {
+    if (_markReadWait != null) {
+      _markReadAgain = true;
+      return;
+    }
     markConversationAsRead(
         conversationId: conversationId, userId: currentUserId);
+    _markReadWait = Timer(markReadEvery, () {
+      _markReadWait = null;
+      if (_markReadAgain && !isClosed) {
+        _markReadAgain = false;
+        _markRead();
+      }
+    });
   }
 
   void _apply(ThreadUpdate update) {
@@ -159,8 +184,7 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
     ));
     // A new message from them while the thread is open is read.
     if (markNew && before != null && _newFromThem(before, conversation)) {
-      markConversationAsRead(
-          conversationId: conversationId, userId: currentUserId);
+      _markRead();
     }
   }
 
@@ -334,6 +358,7 @@ class ChatThreadCubit extends Cubit<ChatThreadState> {
   @override
   Future<void> close() {
     _subscription?.cancel();
+    _markReadWait?.cancel();
     return super.close();
   }
 }
