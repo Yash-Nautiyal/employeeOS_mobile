@@ -47,17 +47,9 @@ class _SideMenuPopupState extends State<SideMenuPopup> {
     final user = widget.user;
     final effective = _effectivePermission;
 
-    final GlobalKey popupAnchorKey = GlobalKey();
-    final LayerLink layerLink = LayerLink();
-    final ResponsivePopupController popupController =
-        ResponsivePopupController();
-
-    return Popup(
-      popupAnchorKey: popupAnchorKey,
-      layerLink: layerLink,
-      popupController: popupController,
-      preferredPosition: PopupPreferredPosition.top,
-      manualOffset: const Offset(-10, -50),
+    return ResponsivePopupMenu(
+      position: PopupPosition.top,
+      offset: const Offset(-10, 0),
       items: [
         SelectivePopupItem(
           title: 'Can view',
@@ -79,8 +71,8 @@ class _SideMenuPopupState extends State<SideMenuPopup> {
           ),
         ),
         Padding(
-          padding:
-              const EdgeInsets.symmetric(horizontal: 10.0).copyWith(top: 10),
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.component, vertical: AppSpacing.inline),
           child: ResponsivePopupItem(
               title: 'Remove',
               color: theme.colorScheme.error,

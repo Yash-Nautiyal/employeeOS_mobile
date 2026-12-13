@@ -45,7 +45,7 @@
 //     final conversation = _conversations.firstWhere(
 //       (conv) => conv.id == conversationId,
 //     );
-    
+
 //     // In a real implementation, you would add the message to the conversation
 //     // For now, this is a placeholder
 //   }
@@ -60,7 +60,7 @@
 //     final conversation = _conversations.firstWhere(
 //       (conv) => conv.id == conversationId,
 //     );
-    
+
 //     // In a real implementation, you would add the reaction to the message
 //     // For now, this is a placeholder
 //   }

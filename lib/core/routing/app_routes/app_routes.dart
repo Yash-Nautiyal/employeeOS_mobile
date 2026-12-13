@@ -1,9 +1,7 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:employeeos/core/index.dart';
-import 'package:employeeos/view/chat/domain/index.dart';
 import 'package:employeeos/view/chat/presentation/index.dart';
 import 'package:employeeos/view/index.dart';
 import 'package:employeeos/view/recruitment/domain/index.dart';
@@ -74,74 +72,7 @@ class AppChatRoute extends GoRouteData {
   const AppChatRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const ChatView();
-}
-
-class ChatThreadRouteExtra {
-  const ChatThreadRouteExtra({
-    this.conversation,
-    this.conversations,
-    required this.currentUserId,
-  });
-
-  final Conversation? conversation;
-  final List<Conversation>? conversations;
-  final String currentUserId;
-}
-
-@TypedGoRoute<AppChatNewRoute>(path: '/app/chat/new')
-class AppChatNewRoute extends GoRouteData {
-  const AppChatNewRoute({required this.$extra});
-
-  final ChatThreadRouteExtra $extra;
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return BlocProvider.value(
-      value: sl<ChatBloc>(),
-      child: ThreadPage(
-        selectedConversation: null,
-        conversationId: 'new',
-        conversations: $extra.conversations,
-        currentUserId: $extra.currentUserId,
-        onConversationTap: (_) {},
-      ),
-    );
-  }
-}
-
-@TypedGoRoute<AppChatThreadRoute>(path: '/app/chat/thread/:conversationId')
-class AppChatThreadRoute extends GoRouteData {
-  const AppChatThreadRoute({
-    required this.conversationId,
-    required this.$extra,
-  });
-
-  final String conversationId;
-  final ChatThreadRouteExtra $extra;
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    // final fallbackConversations = testConversations;
-    // final fallbackSelected = fallbackConversations
-    //     .where((c) => c.id == conversationId)
-    //     .cast<Conversation?>()
-    //     .firstWhere((c) => c != null, orElse: () => null);
-    final selectedConversation = $extra.conversation;
-    final conversations = $extra.conversations;
-    final currentUserId = $extra.currentUserId;
-
-    return BlocProvider.value(
-      value: sl<ChatBloc>(),
-      child: ThreadPage(
-        selectedConversation: selectedConversation,
-        conversationId: conversationId,
-        conversations: conversations,
-        currentUserId: currentUserId,
-        onConversationTap: (_) {},
-      ),
-    );
-  }
+  Widget build(BuildContext context, GoRouterState state) => const ChatScreen();
 }
 
 @TypedGoRoute<AppFileManagerRoute>(path: '/app/files')

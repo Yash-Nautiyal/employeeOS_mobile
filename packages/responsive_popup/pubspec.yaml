@@ -1,0 +1,23 @@
+name: responsive_popup
+description: An anchored popup with an arrow that measures itself, flips and clamps to the space it has, and animates open and closed from its arrow.
+version: 0.1.0
+publish_to: 'none' # local to employeeOS only
+repository: https://github.com/Yash-Nautiyal/employeeOS_mobile/tree/main/packages/responsive_popup
+topics:
+  - popup
+  - menu
+  - overlay
+  - ui
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0

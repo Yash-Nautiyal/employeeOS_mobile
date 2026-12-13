@@ -14,6 +14,26 @@ void main() {
     });
   });
 
+  group('formatChatListTime', () {
+    final now = DateTime(2026, 3, 4, 18);
+    test(
+        'today shows the time',
+        () => expect(
+            formatChatListTime(DateTime(2026, 3, 4, 9, 5), now), '9:05 am'));
+    test(
+        'yesterday across a month boundary',
+        () => expect(
+            formatChatListTime(
+                DateTime(2026, 2, 28, 23), DateTime(2026, 3, 1, 1)),
+            'Yesterday'));
+    test('within a week shows the weekday',
+        () => expect(formatChatListTime(DateTime(2026, 3, 1), now), 'Sun'));
+    test(
+        'older shows the date',
+        () => expect(
+            formatChatListTime(DateTime(2025, 12, 25), now), '25/12/25'));
+  });
+
   test('fmtTime handles midnight and noon', () {
     expect(fmtTime(DateTime(2026, 1, 1, 0, 5)), '12:05 am');
     expect(fmtTime(DateTime(2026, 1, 1, 12, 0)), '12:00 pm');

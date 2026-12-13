@@ -71,17 +71,6 @@ class _RecentSectionRow extends StatefulWidget {
 }
 
 class _RecentSectionRowState extends State<_RecentSectionRow> {
-  final GlobalKey _popupAnchorKey = GlobalKey();
-  final LayerLink _layerLink = LayerLink();
-  final ResponsivePopupController _popupController =
-      ResponsivePopupController();
-
-  @override
-  void dispose() {
-    _popupController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final filename = widget.file.name;
@@ -132,29 +121,18 @@ class _RecentSectionRowState extends State<_RecentSectionRow> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Popup(
-                  popupAnchorKey: _popupAnchorKey,
-                  layerLink: _layerLink,
+                ResponsivePopupMenu(
                   icon: const Icon(Icons.more_vert),
-                  popupController: _popupController,
-                  manualOffset: Offset(
-                      10,
-                      widget.file.role == FileRole.owner
-                          ? 10
-                          : widget.file.role == FileRole.viewer
-                              ? 25
-                              : 10),
-                  arrowOffset: widget.file.role == FileRole.owner ? 0.15 : 0.4,
-                  preferredPosition: PopupPreferredPosition.left,
+                  offset: const Offset(10, 0),
+                  position: PopupPosition.left,
                   items: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                      padding: const EdgeInsets.all(AppSpacing.tight),
                       child: ResponsivePopupItem(
                         title: 'Copy Link',
                         svgIcon:
                             'assets/icons/common/solid/ic-solar-link-bold.svg',
                         onTap: () {
-                          _popupController.hide();
                           final link = widget.file.path;
                           if (link.isNotEmpty) {
                             Clipboard.setData(ClipboardData(text: link));
@@ -171,15 +149,13 @@ class _RecentSectionRowState extends State<_RecentSectionRow> {
                     ),
                     if (widget.file.role != FileRole.viewer)
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5.0)
-                            .copyWith(top: 10),
+                        padding: const EdgeInsets.all(AppSpacing.tight),
                         child: ResponsivePopupItem(
                           title: 'Share',
                           svgIcon:
                               'assets/icons/common/solid/ic-solar_share-bold.svg',
                           color: widget.theme.colorScheme.tertiary,
                           onTap: () {
-                            _popupController.hide();
                             ShareFileDialogRunner.show(
                               context,
                               bloc: context.read<FilemanagerBloc>(),
@@ -194,7 +170,6 @@ class _RecentSectionRowState extends State<_RecentSectionRow> {
                     if (widget.file.role == FileRole.owner) ...[
                       DestructivePopupItem(
                         onTap: () {
-                          _popupController.hide();
                           final bloc = context.read<FilemanagerBloc>();
                           showDialog<void>(
                             context: context,

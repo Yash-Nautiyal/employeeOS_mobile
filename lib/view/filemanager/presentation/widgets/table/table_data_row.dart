@@ -52,16 +52,6 @@ class TableDataRow extends StatefulWidget {
 
 class _TableDataRowState extends State<TableDataRow> {
   final String? _currentUserId = Supabase.instance.client.auth.currentUser?.id;
-  final GlobalKey _popupAnchorKey = GlobalKey();
-  final LayerLink _layerLink = LayerLink();
-  final ResponsivePopupController _popupController =
-      ResponsivePopupController();
-
-  @override
-  void dispose() {
-    _popupController.dispose();
-    super.dispose();
-  }
 
   Widget _buildIcon() {
     final icon = SvgPicture.asset(
@@ -231,42 +221,18 @@ class _TableDataRowState extends State<TableDataRow> {
                         inactiveColor: theme.disabledColor,
                       ),
                     ),
-                    Popup(
-                      popupAnchorKey: _popupAnchorKey,
-                      layerLink: _layerLink,
-                      popupController: _popupController,
+                    ResponsivePopupMenu(
                       icon: const Icon(Icons.more_vert),
-                      preferredPosition: PopupPreferredPosition.left,
-                      manualOffset: Offset(
-                          10,
-                          (widget.item as FileItem).file.folderId != null
-                              ? (widget.item as FileItem).file.role ==
-                                      FileRole.owner
-                                  ? -35
-                                  : (widget.item as FileItem).file.role ==
-                                          FileRole.editor
-                                      ? -10
-                                      : 10
-                              : (widget.item as FileItem).file.role ==
-                                      FileRole.viewer
-                                  ? 25
-                                  : (widget.item as FileItem).file.role ==
-                                          FileRole.editor
-                                      ? 20
-                                      : 10),
-                      arrowOffset:
-                          (widget.item as FileItem).file.folderId != null
-                              ? null
-                              : 0.2,
+                      position: PopupPosition.left,
+                      offset: const Offset(10, 0),
                       items: [
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                          padding: const EdgeInsets.all(AppSpacing.tight),
                           child: ResponsivePopupItem(
                             title: 'Copy Link',
                             svgIcon:
                                 'assets/icons/common/solid/ic-solar-link-bold.svg',
                             onTap: () {
-                              _popupController.hide();
                               final link = (widget.item as FileItem).file.path;
                               if (link.isNotEmpty) {
                                 Clipboard.setData(ClipboardData(text: link));
@@ -284,15 +250,13 @@ class _TableDataRowState extends State<TableDataRow> {
                         if ((widget.item as FileItem).file.role !=
                             FileRole.viewer)
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 5.0)
-                                .copyWith(top: 10),
+                            padding: const EdgeInsets.all(AppSpacing.tight),
                             child: ResponsivePopupItem(
                               title: 'Share',
                               svgIcon:
                                   'assets/icons/common/solid/ic-solar_share-bold.svg',
                               color: theme.colorScheme.tertiary,
                               onTap: () {
-                                _popupController.hide();
                                 final fileItem = widget.item as FileItem;
                                 final bloc = context.read<FilemanagerBloc>();
                                 final sharedUsers = fileItem.file.sharedWith ??
@@ -309,15 +273,13 @@ class _TableDataRowState extends State<TableDataRow> {
                           ),
                         if ((widget.item as FileItem).file.folderId != null)
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 5.0)
-                                .copyWith(top: 10),
+                            padding: const EdgeInsets.all(AppSpacing.tight),
                             child: ResponsivePopupItem(
                               title: 'Remove',
                               svgIcon:
                                   'assets/icons/common/solid/ic-lets-icons-out.svg',
                               color: theme.colorScheme.tertiary,
                               onTap: () {
-                                _popupController.hide();
                                 context.read<FilemanagerBloc>().add(
                                       MoveFileToRootEvent(
                                         (widget.item as FileItem).file.id,
@@ -330,7 +292,6 @@ class _TableDataRowState extends State<TableDataRow> {
                             FileRole.owner) ...[
                           DestructivePopupItem(
                             onTap: () {
-                              _popupController.hide();
                               final fileItem = widget.item as FileItem;
                               final bloc = context.read<FilemanagerBloc>();
                               showDialog<void>(

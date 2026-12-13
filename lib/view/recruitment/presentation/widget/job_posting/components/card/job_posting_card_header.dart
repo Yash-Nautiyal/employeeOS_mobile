@@ -32,11 +32,6 @@ class _JobPostingCardHeaderState extends State<JobPostingCardHeader> {
   /// Primary action color for “close posting” confirmation (coral).
   static const Color _closePostingConfirmColor = Color(0xFFFF5733);
 
-  final GlobalKey _popupAnchorKey = GlobalKey();
-  final LayerLink _layerLink = LayerLink();
-  final ResponsivePopupController _popupController =
-      ResponsivePopupController();
-
   void _showCloseJobConfirmation() {
     if (widget.onCloseTap == null) return;
     final theme = Theme.of(context);
@@ -87,12 +82,6 @@ class _JobPostingCardHeaderState extends State<JobPostingCardHeader> {
   }
 
   @override
-  void dispose() {
-    _popupController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final brightness = widget.theme.brightness;
     return Row(
@@ -133,49 +122,33 @@ class _JobPostingCardHeaderState extends State<JobPostingCardHeader> {
           ),
         ),
         const Spacer(),
-        Popup(
-            popupAnchorKey: _popupAnchorKey,
-            layerLink: _layerLink,
-            popupController: _popupController,
-            preferredPosition: PopupPreferredPosition.left,
-            arrowOffset: widget.canEditAndDelete
-                ? widget.isActive
-                    ? 0.2
-                    : 0.3
-                : 0.5,
-            manualOffset: const Offset(10, 0),
-            arrowColor: widget.theme.brightness == Brightness.dark
-                ? AppPallete.darkBackgroundGradient.colors[1]
-                : AppPallete.lightBackgroundGradient.colors[1],
+        ResponsivePopupMenu(
+            position: PopupPosition.left,
+            offset: const Offset(10, 0),
             icon: const Icon(Icons.more_vert_rounded),
             items: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                padding: const EdgeInsets.all(AppSpacing.tight),
                 child: ViewPopupItem(onTap: () {
-                  _popupController.hide();
                   widget.onViewTap?.call();
                 }),
               ),
               if (widget.canEditAndDelete)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5.0)
-                      .copyWith(top: 10),
+                  padding: const EdgeInsets.all(AppSpacing.tight),
                   child: EditPopupItem(
                     onTap: () {
-                      _popupController.hide();
                       widget.onEditTap?.call();
                     },
                   ),
                 ),
               if (widget.isActive)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5.0)
-                      .copyWith(top: 10),
+                  padding: const EdgeInsets.all(AppSpacing.tight),
                   child: ResponsivePopupItem(
                     title: 'Close Job',
                     svgIcon: 'assets/icons/common/solid/ic-solar-lock-bold.svg',
                     onTap: () {
-                      _popupController.hide();
                       _showCloseJobConfirmation();
                     },
                     color: AppPallete.warningMain,
@@ -183,7 +156,6 @@ class _JobPostingCardHeaderState extends State<JobPostingCardHeader> {
                 ),
               if (widget.canEditAndDelete)
                 DestructivePopupItem(onTap: () {
-                  _popupController.hide();
                   _showDeleteJobConfirmation();
                 }),
             ])

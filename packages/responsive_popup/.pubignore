@@ -1,0 +1,4 @@
+build/
+.dart_tool/
+example/build/
+example/ios/Pods/

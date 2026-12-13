@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:super_tooltip/super_tooltip.dart';
+import 'package:employeeos/core/index.dart';
 
 import 'package:employeeos/view/filemanager/domain/index.dart';
 
@@ -22,55 +22,21 @@ class SharedUsersTooltip extends StatefulWidget {
 }
 
 class _SharedUsersTooltipState extends State<SharedUsersTooltip> {
-  final _controller = SuperTooltipController();
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return SuperTooltip(
-      controller: _controller,
-      style: TooltipStyle(
-        backgroundColor: theme.colorScheme.surface,
-        borderColor: theme.dividerColor,
-        borderWidth: 1,
-        borderRadius: 30,
-      ),
-      arrowConfig: const ArrowConfiguration(
-        baseWidth: 14,
-        length: 10,
-        tipDistance: 8,
-      ),
-      barrierConfig: BarrierConfiguration(
-        show: true,
-        color: Colors.black.withOpacity(0.001),
-        showBlur: true,
-        sigmaX: 5,
-        sigmaY: 5,
-      ),
-      positionConfig: const PositionConfiguration(
-        preferredDirection: TooltipDirection.left,
-      ),
-      interactionConfig: const InteractionConfiguration(
-        toggleOnTap: true,
-      ),
-      animationConfig: const AnimationConfiguration(
-        fadeInDuration: Duration(milliseconds: 300),
-        fadeOutDuration: Duration(milliseconds: 300),
-      ),
-      constraints:
-          const BoxConstraints(minWidth: 200, maxWidth: 250, maxHeight: 280),
-      closeButtonConfig: const CloseButtonConfiguration(show: false),
-      content:
-          _SharedUsersList(users: widget.users, avatarSize: widget.avatarSize),
-
-      // Your existing avatar stack remains unchanged; we just make it the anchor
-      child: InkWell(
-        onTap: () => _controller.isVisible
-            ? _controller.hideTooltip()
-            : _controller.showTooltip(),
+    return ResponsivePopup(
+      position: PopupPosition.left,
+      width: 250,
+      maxHeight: 280,
+      anchorBuilder: (context, popup) => InkWell(
+        onTap: popup.toggle,
         borderRadius: BorderRadius.circular(widget.avatarSize),
         child: SizedBox(height: widget.stackHeight, child: widget.child),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.tight),
+        child: _SharedUsersList(
+            users: widget.users, avatarSize: widget.avatarSize),
       ),
     );
   }

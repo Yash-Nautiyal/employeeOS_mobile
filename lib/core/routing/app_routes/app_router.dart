@@ -1,6 +1,5 @@
 import 'package:employeeos/view/recruitment/index.dart' show JobPosting;
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:employeeos/core/index.dart';
@@ -30,6 +29,8 @@ class AppRouterFactory {
           builder: (context, state, child) => ShareSheetListener(
             child: Layout(
               selectedItem: _selectedItemForPath(state.uri.path),
+              // `/app/<feature>` is top level; anything deeper is a sub-page.
+              drawerSwipeEnabled: state.uri.pathSegments.length <= 2,
               child: child,
             ),
           ),
@@ -50,55 +51,7 @@ class AppRouterFactory {
               path: '/app/kanban',
               builder: (context, state) => const KanbanView(),
             ),
-            GoRoute(
-              path: '/app/chat',
-              builder: (context, state) => const ChatView(),
-            ),
-            GoRoute(
-              path: '/app/chat/thread/:conversationId',
-              builder: (context, state) {
-                // final conversationId = state.pathParameters['conversationId'];
-                final extra = state.extra is ChatThreadRouteExtra
-                    ? state.extra as ChatThreadRouteExtra
-                    : const ChatThreadRouteExtra(
-                        currentUserId: '',
-                      );
-
-                final conversationId =
-                    state.pathParameters['conversationId'] ?? '';
-
-                return BlocProvider.value(
-                  value: sl<ChatBloc>(),
-                  child: ThreadPage(
-                    selectedConversation: extra.conversation,
-                    conversationId: conversationId,
-                    conversations: extra.conversations,
-                    currentUserId: extra.currentUserId,
-                    onConversationTap: (_) {},
-                  ),
-                );
-              },
-            ),
-            GoRoute(
-              path: '/app/chat/new',
-              builder: (context, state) {
-                // final conversationId = state.pathParameters['conversationId'];
-                final extra = state.extra is ChatThreadRouteExtra
-                    ? state.extra as ChatThreadRouteExtra
-                    : const ChatThreadRouteExtra(currentUserId: '');
-
-                return BlocProvider.value(
-                  value: sl<ChatBloc>(),
-                  child: ThreadPage(
-                    selectedConversation: null,
-                    conversationId: 'new',
-                    conversations: extra.conversations,
-                    currentUserId: extra.currentUserId,
-                    onConversationTap: (_) {},
-                  ),
-                );
-              },
-            ),
+            ...chatRoutes,
             GoRoute(
               path: '/app/files',
               builder: (context, state) => const FilemanagerView(),

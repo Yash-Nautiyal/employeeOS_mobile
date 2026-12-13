@@ -8,7 +8,7 @@ class ListenToMessagesUseCase {
 
   ListenToMessagesUseCase(this.repository);
 
-  Stream<Either<Failure, Conversation>> call(String conversationId) {
+  Stream<Either<Failure, ThreadUpdate>> call(String conversationId) {
     return repository.listenToMessages(conversationId);
   }
 }

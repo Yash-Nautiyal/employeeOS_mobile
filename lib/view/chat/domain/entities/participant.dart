@@ -64,3 +64,17 @@ class Participant {
     required this.status,
   });
 }
+
+extension ParticipantListX on Iterable<Participant> {
+  /// The participant with [id], or null if they are not in this chat (left,
+  /// removed, or not loaded yet).
+  Participant? byId(String id) {
+    for (final p in this) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  /// [id]'s name, or "Unknown user".
+  String nameOf(String id) => byId(id)?.name ?? 'Unknown user';
+}

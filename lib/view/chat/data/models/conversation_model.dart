@@ -31,7 +31,9 @@ class ConversationModel extends Conversation {
     final List<dynamic> messagesJson = json['messages'] ?? [];
     final messages = messagesJson
         .expand((m) => ChatMessageMapper.fromJson(m as Map<String, dynamic>))
-        .toList();
+        .toList()
+      // The list RPC does not order messages; callers read messages.last as newest.
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
     return ConversationModel(
       id: id,

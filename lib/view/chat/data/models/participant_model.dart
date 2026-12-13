@@ -1,4 +1,3 @@
-
 import 'package:employeeos/view/chat/domain/index.dart';
 
 class ParticipantModel extends Participant {
