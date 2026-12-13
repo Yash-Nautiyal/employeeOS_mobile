@@ -185,6 +185,17 @@ class _ChatMessageListState extends State<ChatMessageList> {
   @override
   Widget build(BuildContext context) {
     final byId = {for (final m in widget.messages) m.dbId: m};
+    // Reversed list: newest pending first, so it sits lowest; the loader
+    // goes last, at the top above the oldest message.
+    final pending = widget.pending.reversed.toList();
+    final rows = _rows(widget.messages);
+    final loader = widget.loadingOlder;
+    final indexOf = <Key, int>{
+      for (final (i, p) in pending.indexed) ValueKey(p.localId): i,
+      for (final (i, r) in rows.indexed)
+        _itemKeys.putIfAbsent(r.message.id, GlobalKey.new): pending.length + i,
+      if (loader) _loaderKey: pending.length + rows.length,
+    };
     return Stack(
       children: [
         // Under the list: shows only while pulled past the newest message,
@@ -215,192 +226,24 @@ class _ChatMessageListState extends State<ChatMessageList> {
               colors: const [Colors.transparent, Colors.black],
               stops: [0, (AppSpacing.page / rect.height).clamp(0.0, 1.0)],
             ).createShader(rect),
-            child: ListView(
+            child: ListView.builder(
               controller: _controller,
               reverse: true,
               // Always bounces, so even a short thread can be pulled.
               physics: const BouncingScrollPhysics(
                   parent: AlwaysScrollableScrollPhysics()),
               padding: const EdgeInsets.all(AppSpacing.section),
-              children: [
-                // Reversed list: newest pending first, so it sits lowest.
-                for (final p in widget.pending.reversed)
-                  Column(
-                    key: ValueKey(p.localId),
-                    children: [
-                      // The oldest pending one opens today's day if the
-                      // thread hasn't, so the chip doesn't pop in on arrival.
-                      if (p == widget.pending.first &&
-                          (widget.messages.isEmpty ||
-                              !isSameDay(widget.messages.first.createdAt,
-                                  DateTime.now())))
-                        _DateDivider(label: formatDate(DateTime.now())),
-                      ChatPendingBubble(
-                        text: p.text,
-                        attachments: p.attachments,
-                        quote: byId[p.replyTo] == null
-                            ? null
-                            : ChatReply(
-                                repliedMessage: byId[p.replyTo]!,
-                                currentUserId: widget.currentUserId,
-                                theme: Theme.of(context),
-                                participants: widget.participants,
-                                maxWidth: MediaQuery.sizeOf(context).width,
-                              ),
-                        failed: p.failed,
-                        onRetry: () => widget.onRetry(p.localId),
-                        onDiscard: () => widget.onDiscard(p.localId),
-                      ),
-                    ],
-                  ),
-                for (int i = 0; i < widget.messages.length; i++) ...[
-                  () {
-                    final msg = widget.messages[i];
-                    // print(msg.type);
-                    final isMe = msg.authorId == widget.currentUserId;
-
-                    // 1. compute exactly as you do for normal items:
-                    final bool showDateDivider =
-                        i == widget.messages.length - 1 ||
-                            !isSameDay(
-                              widget.messages[i].createdAt,
-                              widget.messages[i + 1].createdAt,
-                            );
-                    final bool showTimestamp =
-                        i == widget.messages.length - 1 ||
-                            widget.messages[i].authorId !=
-                                widget.messages[i + 1]
-                                    .authorId || // Check if the sender changed!
-                            !isSameMinute(
-                              widget.messages[i].createdAt,
-                              widget.messages[i + 1].createdAt,
-                            );
-
-                    final repliedMessage = byId[msg.replyTo];
-
-                    // 2. Batch logic
-                    if (msg is ImageMessage &&
-                        i + 1 < widget.messages.length &&
-                        widget.messages[i + 1] is ImageMessage &&
-                        widget.messages[i + 1].authorId == msg.authorId &&
-                        isSameMinute(
-                          msg.createdAt,
-                          widget.messages[i + 1].createdAt,
-                        )) {
-                      // collect batch
-                      final batch = <ImageMessage>[msg];
-                      int j = i + 1;
-                      while (j < widget.messages.length &&
-                          widget.messages[j] is ImageMessage &&
-                          (widget.messages[j] as ImageMessage).authorId ==
-                              msg.authorId &&
-                          isSameMinute(
-                            msg.createdAt,
-                            widget.messages[j].createdAt,
-                          )) {
-                        batch.add(widget.messages[j] as ImageMessage);
-                        j++;
-                      }
-                      if (batch.length > 2) {
-                        // --- FIX START: Recalculate divider for the batch boundary ---
-                        final int lastBatchIndex = j - 1;
-
-                        // 1. Calculate the Date Divider (Checks if the DAY changed)
-                        final bool batchShowDateDivider =
-                            lastBatchIndex == widget.messages.length - 1 ||
-                                !isSameDay(
-                                  widget.messages[lastBatchIndex].createdAt,
-                                  widget.messages[lastBatchIndex + 1].createdAt,
-                                );
-
-                        final bool batchShowTimestamp = lastBatchIndex ==
-                                widget.messages.length - 1 ||
-                            widget.messages[lastBatchIndex].authorId !=
-                                widget.messages[lastBatchIndex + 1].authorId ||
-                            !isSameMinute(
-                              widget.messages[lastBatchIndex].createdAt,
-                              widget.messages[lastBatchIndex + 1].createdAt,
-                            );
-
-                        i = lastBatchIndex; // skip themskip them
-
-                        return _keyed(
-                            msg,
-                            Column(
-                              children: [
-                                if (batchShowDateDivider)
-                                  _DateDivider(
-                                    label: formatDate(widget
-                                        .messages[lastBatchIndex].createdAt),
-                                  ),
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                      top: AppSpacing.section),
-                                  child: ChatMessageItem(
-                                    participants: widget.participants,
-                                    message: batch.first,
-                                    isMe: isMe,
-                                    currentUserId: widget.currentUserId,
-                                    showTimestamp: batchShowTimestamp,
-                                    repliedMessage: repliedMessage,
-                                    // Collected newest first; show in send order.
-                                    batch: batch.reversed.toList(),
-                                    onSwipeMessage: widget.onSwipeMessage,
-                                    imageUrlsandFileName:
-                                        _imagesUrlsandFileName,
-                                    handleReaction: (reaction, message) =>
-                                        widget.onReact(message, reaction),
-                                  ),
-                                ),
-                              ],
-                            ));
-                      }
-                    }
-
-                    // 3. Fallback to your existing single‐message layout:
-                    return _keyed(
-                        msg,
-                        Column(
-                          children: [
-                            if (showDateDivider)
-                              _DateDivider(label: formatDate(msg.createdAt)),
-                            Padding(
-                              padding: EdgeInsets.only(
-                                top: showTimestamp
-                                    ? AppSpacing.section
-                                    : AppSpacing.tight,
-                              ),
-                              child: ChatMessageItem(
-                                participants: widget.participants,
-                                message: msg,
-                                isMe: isMe,
-                                currentUserId: widget.currentUserId,
-                                showTimestamp: showTimestamp,
-                                repliedMessage: repliedMessage,
-                                onSwipeMessage: widget.onSwipeMessage,
-                                imageUrlsandFileName: _imagesUrlsandFileName,
-                                handleReaction: (reaction, message) =>
-                                    widget.onReact(message, reaction),
-                              ),
-                            ),
-                          ],
-                        ));
-                  }(),
-                ],
-                // Reversed list: last is the top, above the oldest message.
-                if (widget.loadingOlder)
-                  const Padding(
-                    key: ValueKey('loading-older'),
-                    padding: EdgeInsets.all(AppSpacing.section),
-                    child: Center(
-                      child: SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    ),
-                  ),
-              ],
+              itemCount: pending.length + rows.length + (loader ? 1 : 0),
+              // Items keep their state as messages arrive below them.
+              findChildIndexCallback: (key) => indexOf[key],
+              itemBuilder: (context, index) {
+                if (index < pending.length) {
+                  return _pendingItem(pending[index], byId);
+                }
+                index -= pending.length;
+                if (index < rows.length) return _rowItem(rows[index], byId);
+                return loaderItem;
+              },
             ),
           ),
         ),
@@ -415,7 +258,6 @@ class _ChatMessageListState extends State<ChatMessageList> {
             ),
           ),
 
-        // Sticky date header
         if (_stickyDate != null)
           Positioned(
             top: AppSpacing.inline,
@@ -430,6 +272,121 @@ class _ChatMessageListState extends State<ChatMessageList> {
             ),
           ),
       ],
+    );
+  }
+
+  static const _loaderKey = ValueKey('loading-older');
+
+  static const loaderItem = Padding(
+    key: _loaderKey,
+    padding: EdgeInsets.all(AppSpacing.section),
+    child: Center(
+      child: SizedBox(
+        width: 20,
+        height: 20,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      ),
+    ),
+  );
+
+  /// One row per message, or per album: three or more photos from one
+  /// author in one minute. [messages] is newest first.
+  static List<_Row> _rows(List<ChatMessage> messages) {
+    bool sameRun(ChatMessage a, ChatMessage b) =>
+        a is ImageMessage &&
+        b is ImageMessage &&
+        a.authorId == b.authorId &&
+        isSameMinute(a.createdAt, b.createdAt);
+
+    final rows = <_Row>[];
+    for (var i = 0; i < messages.length; i++) {
+      final msg = messages[i];
+      var last = i;
+      while (last + 1 < messages.length && sameRun(msg, messages[last + 1])) {
+        last++;
+      }
+      final album = last - i + 1 > 2;
+      if (!album) last = i;
+      // Divider and time follow the row's oldest message.
+      final oldest = messages[last];
+      final older = last + 1 < messages.length ? messages[last + 1] : null;
+      rows.add(_Row(
+        message: msg,
+        batch:
+            album ? messages.sublist(i, last + 1).cast<ImageMessage>() : null,
+        dividerDate:
+            older == null || !isSameDay(oldest.createdAt, older.createdAt)
+                ? oldest.createdAt
+                : null,
+        showTimestamp: older == null ||
+            oldest.authorId != older.authorId ||
+            !isSameMinute(oldest.createdAt, older.createdAt),
+      ));
+      i = last;
+    }
+    return rows;
+  }
+
+  Widget _pendingItem(PendingMessage p, Map<String, ChatMessage> byId) {
+    return Column(
+      key: ValueKey(p.localId),
+      children: [
+        // The oldest pending one opens today's day if the thread hasn't, so
+        // the chip doesn't pop in on arrival.
+        if (p == widget.pending.first &&
+            (widget.messages.isEmpty ||
+                !isSameDay(widget.messages.first.createdAt, DateTime.now())))
+          _DateDivider(label: formatDate(DateTime.now())),
+        ChatPendingBubble(
+          text: p.text,
+          attachments: p.attachments,
+          quote: byId[p.replyTo] == null
+              ? null
+              : ChatReply(
+                  repliedMessage: byId[p.replyTo]!,
+                  currentUserId: widget.currentUserId,
+                  theme: Theme.of(context),
+                  participants: widget.participants,
+                  maxWidth: MediaQuery.sizeOf(context).width,
+                ),
+          failed: p.failed,
+          onRetry: () => widget.onRetry(p.localId),
+          onDiscard: () => widget.onDiscard(p.localId),
+        ),
+      ],
+    );
+  }
+
+  Widget _rowItem(_Row row, Map<String, ChatMessage> byId) {
+    final msg = row.message;
+    final batch = row.batch;
+    final grouped = batch == null && !row.showTimestamp;
+    return _keyed(
+      msg,
+      Column(
+        children: [
+          if (row.dividerDate != null)
+            _DateDivider(label: formatDate(row.dividerDate!)),
+          Padding(
+            padding: EdgeInsets.only(
+                top: grouped ? AppSpacing.tight : AppSpacing.section),
+            child: ChatMessageItem(
+              participants: widget.participants,
+              message: batch?.first ?? msg,
+              isMe: msg.authorId == widget.currentUserId,
+              currentUserId: widget.currentUserId,
+              showTimestamp: row.showTimestamp,
+              repliedMessage: byId[msg.replyTo],
+              // Collected newest first; show in send order.
+              batch: batch?.reversed.toList(),
+              onSwipeMessage: widget.onSwipeMessage,
+              imageUrlsandFileName: _imagesUrlsandFileName,
+              handleReaction: (reaction, message) =>
+                  widget.onReact(message, reaction),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -461,12 +418,30 @@ class _ChatMessageListState extends State<ChatMessageList> {
       });
     }
 
-    // Fade out after a short delay
     _fadeTimer?.cancel();
     _fadeTimer = Timer(const Duration(milliseconds: 800), () {
       if (mounted) setState(() => _showSticky = false);
     });
   }
+}
+
+/// One list row: a message, or an album of photos led by its newest one.
+class _Row {
+  const _Row({
+    required this.message,
+    required this.batch,
+    required this.dividerDate,
+    required this.showTimestamp,
+  });
+
+  final ChatMessage message;
+
+  /// Newest first; null for a single message.
+  final List<ImageMessage>? batch;
+
+  /// The day chip above the row, if it opens a day.
+  final DateTime? dividerDate;
+  final bool showTimestamp;
 }
 
 /// "N new messages ↓": tapping scrolls to the newest message.

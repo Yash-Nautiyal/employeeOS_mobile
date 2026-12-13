@@ -3,7 +3,6 @@ import 'package:flutter_svg/svg.dart';
 
 import 'package:employeeos/core/index.dart';
 import 'package:employeeos/view/chat/domain/index.dart';
-import 'package:employeeos/view/chat/presentation/theme/chat_dimensions.dart';
 import 'package:employeeos/view/chat/presentation/widgets/thread/chat_reply.dart';
 
 /// The message composer: reply preview, a text field with an attach menu,

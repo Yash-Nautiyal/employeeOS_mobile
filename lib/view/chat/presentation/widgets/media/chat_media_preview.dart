@@ -6,7 +6,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mime/mime.dart';
 
 import 'package:employeeos/core/index.dart';
-import 'package:employeeos/view/chat/presentation/theme/chat_dimensions.dart';
 import 'package:employeeos/view/chat/presentation/widgets/composer/chat_input.dart';
 
 class MediaPreviewItem {
@@ -117,7 +116,6 @@ class _ChatMediaPreviewState extends State<ChatMediaPreview> {
       ),
       child: Column(
         children: [
-          // Main Image Preview
           Expanded(
             child: Stack(
               children: [
@@ -129,7 +127,6 @@ class _ChatMediaPreviewState extends State<ChatMediaPreview> {
                       itemCount: items.length,
                       itemBuilder: (context, index) {
                         final item = items[index];
-                        // print(item.mimeType);
                         return _buildMediaPreview(item);
                       },
                     ),
@@ -205,7 +202,6 @@ class _ChatMediaPreviewState extends State<ChatMediaPreview> {
                                               AppRadius.control - 2),
                                           child: _buildThumbnail(item),
                                         ),
-                                        // Delete button always visible on hover/tap
                                         Align(
                                           alignment: Alignment.center,
                                           child: GestureDetector(
@@ -230,7 +226,6 @@ class _ChatMediaPreviewState extends State<ChatMediaPreview> {
               ],
             ),
           ),
-          // Bottom Section
           AnimatedPadding(
             duration: const Duration(milliseconds: 150),
             padding: EdgeInsets.only(
@@ -315,47 +310,6 @@ class _ChatMediaPreviewState extends State<ChatMediaPreview> {
     }
     return _buildFileIcon(item);
   }
-
-  // Widget _buildPDFPreview(MediaPreviewItem item) {
-  //   return Center(
-  //     child: Column(
-  //       mainAxisAlignment: MainAxisAlignment.center,
-  //       children: [
-  //         Container(
-  //           padding: const EdgeInsets.all(32),
-  //           decoration: BoxDecoration(
-  //             color: Colors.red.withOpacity(0.15),
-  //             shape: BoxShape.circle,
-  //           ),
-  //           child: const Icon(
-  //             Icons.picture_as_pdf,
-  //             size: 100,
-  //             color: Colors.red,
-  //           ),
-  //         ),
-  //         const SizedBox(height: 24),
-  //         Padding(
-  //           padding: const EdgeInsets.symmetric(horizontal: 32),
-  //           child: Text(
-  //             item.name,
-  //             style: Theme.of(context)
-  //                 .textTheme
-  //                 .titleMedium
-  //                 ?.copyWith(fontWeight: FontWeight.bold),
-  //             textAlign: TextAlign.center,
-  //             maxLines: 2,
-  //             overflow: TextOverflow.ellipsis,
-  //           ),
-  //         ),
-  //         const SizedBox(height: 8),
-  //         Text(
-  //           item.sizeString,
-  //           style: Theme.of(context).textTheme.bodyMedium,
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
 
   Widget _buildVideoPreview(MediaPreviewItem item) {
     return Center(

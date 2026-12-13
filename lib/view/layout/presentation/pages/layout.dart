@@ -49,10 +49,8 @@ class _LayoutState extends State<Layout> with SingleTickerProviderStateMixin {
       curve: Curves.easeInOut,
     ));
 
-    // Show appbar initially
     _appBarController.forward();
 
-    // Start hide timer for landscape mode
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _startHideTimer();
     });
@@ -107,18 +105,15 @@ class _LayoutState extends State<Layout> with SingleTickerProviderStateMixin {
     final selectedItem = widget.selectedItem;
     final selectedPage = widget.child;
 
-    // Detect orientation change
     if (_previousOrientation != currentOrientation) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         if (isLandscape) {
-          // Just switched to landscape - show appbar and start hide timer
           if (!_appBarController.isCompleted) {
             _appBarController.forward();
           }
           _startHideTimer();
         } else {
-          // Switched to portrait - ensure appbar is visible and cancel timer
           if (!_appBarController.isCompleted) {
             _appBarController.forward();
           }
@@ -128,30 +123,26 @@ class _LayoutState extends State<Layout> with SingleTickerProviderStateMixin {
       _previousOrientation = currentOrientation;
     }
 
-    // Ensure appbar is visible in portrait mode
     if (isPortrait && !_appBarController.isCompleted) {
       _appBarController.forward();
       _hideTimer?.cancel();
     }
 
     return PopScope(
-      canPop: false, // Prevents the default system back behavior
+      canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
         if (didPop) return;
 
         final now = DateTime.now();
-        // Check if this is the first press OR if more than 2 seconds have passed
         if (_currentBackPressTime == null ||
             now.difference(_currentBackPressTime!) >
                 const Duration(seconds: 2)) {
-          _currentBackPressTime = now; // Update the time
+          _currentBackPressTime = now;
 
-          // Show toast with enter/exit animation
           setState(() => _showExitToast = true);
           return;
         }
 
-        // If pressed within 2 seconds, exit the app securely
         SystemNavigator.pop();
       },
       // SafeArea sits inside the Scaffold so its background, drawer and scrim
@@ -165,19 +156,30 @@ class _LayoutState extends State<Layout> with SingleTickerProviderStateMixin {
                 dashboardPage: true,
               )
             : null,
+        // Wide chat sits on the surface; carry it into the side insets.
+        backgroundColor: selectedItem == 'Chat' && isLandscape
+            ? theme.colorScheme.surface
+            : null,
         drawerScrimColor: Colors.black54,
         drawerEnableOpenDragGesture: widget.drawerSwipeEnabled,
         drawer: MenuDrawer(
           selectedItem: selectedItem,
         ),
+        // Chat's composer and tab bar are surface-coloured, so carry that
+        // colour under the home indicator. With a bottom bar set, the Scaffold
+        // drops the body's bottom inset, so SafeArea adds no second gap.
+        bottomNavigationBar: selectedItem == 'Chat'
+            ? ColoredBox(
+                color: theme.colorScheme.surface,
+                child: SizedBox(height: MediaQuery.paddingOf(context).bottom),
+              )
+            : null,
         body: SafeArea(
           top: false,
           child: Stack(
             children: [
-              // Main content with scroll detection for nested scrollables
               NotificationListener<ScrollNotification>(
                 onNotification: (notification) {
-                  // Only detect scroll updates in landscape mode
                   if (!isLandscape) return false;
                   if (notification is OverscrollNotification) {
                     if (notification.overscroll < -10) {
@@ -187,10 +189,8 @@ class _LayoutState extends State<Layout> with SingleTickerProviderStateMixin {
                   return false;
                 },
                 child: GestureDetector(
-                  // Detect vertical drag down for non-scrollable areas
                   onVerticalDragUpdate: (details) {
                     if (!isLandscape) return;
-                    // Only show appbar when dragging downward (threshold of 5px)
                     if (details.delta.dy > 5) {
                       _showAppBar();
                     }
@@ -207,8 +207,6 @@ class _LayoutState extends State<Layout> with SingleTickerProviderStateMixin {
                       : selectedPage,
                 ),
               ),
-
-              // Animated overlay appbar for landscape mode with frosted glass effect
               if (isLandscape)
                 Positioned(
                   top: 0,
@@ -227,11 +225,7 @@ class _LayoutState extends State<Layout> with SingleTickerProviderStateMixin {
                     ),
                   ),
                 ),
-
-              // Global "No internet connection" banner shown above the nav bar.
               const ConnectivityBanner(),
-
-              // "Press back again to exit" toast with enter + exit animation
               if (_showExitToast)
                 ExitToast(
                   message: 'Press back again to exit',

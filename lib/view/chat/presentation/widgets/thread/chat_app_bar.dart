@@ -229,41 +229,6 @@ class _ChatAppBarState extends State<ChatAppBar> {
               theme: widget.theme,
             ),
           ],
-          // if (!showSearchbar) ...[
-          //   IconButton(
-          //     constraints: const BoxConstraints(
-          //       maxWidth: 32,
-          //       maxHeight: 32,
-          //     ),
-          //     onPressed: () {
-          //       setState(() {
-          //         sidebar = !sidebar;
-          //       });
-          //     },
-          //     icon: SvgPicture.asset(
-          //       sidebar
-          //           ? 'assets/icons/common/solid/ic-ri_sidebar-unfold-fill.svg'
-          //           : 'assets/icons/common/solid/ic-ri_sidebar-fold-fill.svg',
-          //       color: AppPallete.grey600,
-          //     ),
-          //   ),
-          //   IconButton(
-          //     constraints: const BoxConstraints(
-          //       maxWidth: 32,
-          //       maxHeight: 32,
-          //     ),
-          //     onPressed: () {
-          //       // TODO: Implement more options menu
-          //     },
-          //     icon: SvgPicture.asset(
-          //       'assets/icons/common/solid/ic-eva_more-vertical-fill.svg',
-          //       colorFilter: const ColorFilter.mode(
-          //         AppPallete.grey600,
-          //         BlendMode.srcIn,
-          //       ),
-          //     ),
-          //   )
-          // ]
         ],
       ),
     );

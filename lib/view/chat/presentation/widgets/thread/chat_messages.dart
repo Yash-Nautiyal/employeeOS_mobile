@@ -10,7 +10,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:employeeos/core/index.dart';
 import 'package:employeeos/view/chat/domain/index.dart';
-import 'package:employeeos/view/chat/presentation/theme/chat_dimensions.dart';
 import 'package:employeeos/view/chat/presentation/widgets/media/chat_image_show.dart';
 
 class ChatMessages extends StatelessWidget {
@@ -18,8 +17,7 @@ class ChatMessages extends StatelessWidget {
   final bool isMe;
   final Color bgColor;
   final Map<String, String> imageUrlsandFileName;
-  final List<ImageMessage>?
-      batch; // Add this if you want to handle batch messages
+  final List<ImageMessage>? batch;
 
   /// Width the message list has to lay out in. Falls back to the screen.
   final double? maxWidth;
@@ -41,7 +39,6 @@ class ChatMessages extends StatelessWidget {
         MediaQuery.of(context).orientation == Orientation.landscape;
     final theme = Theme.of(context);
     if (batch != null && batch!.length > 2) {
-      // Handle batch images
       final count = batch!.length;
       final width = isMe
           ? isLandscape
@@ -53,7 +50,7 @@ class ChatMessages extends StatelessWidget {
               ? 300.0
               : 250.0
           : paneWidth * 0.65;
-      // 3-image special layout
+      // Three photos: one large on the left, two stacked on the right.
       if (count == 3) {
         return Align(
           alignment: isMe ? Alignment.topRight : Alignment.topLeft,
@@ -63,7 +60,6 @@ class ChatMessages extends StatelessWidget {
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: _withTime(Row(
               children: [
-                // FIRST IMAGE (2/3 width)
                 Expanded(
                   flex: 2,
                   child: GestureDetector(
@@ -89,12 +85,10 @@ class ChatMessages extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.tight),
-                // SECOND COLUMN (1/3 width)
                 Expanded(
                   flex: 1,
                   child: Column(
                     children: [
-                      // Top half
                       Expanded(
                         child: GestureDetector(
                           onTap: () =>
@@ -119,7 +113,6 @@ class ChatMessages extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.tight),
-                      // Bottom half
                       Expanded(
                         child: GestureDetector(
                           onTap: () =>
@@ -170,7 +163,6 @@ class ChatMessages extends StatelessWidget {
               final img = display[idx];
               Widget tile = _buildGridImage(img, context);
               if (idx == 3 && count > 4) {
-                // overlay +N
                 tile = Stack(
                   fit: StackFit.expand,
                   children: [

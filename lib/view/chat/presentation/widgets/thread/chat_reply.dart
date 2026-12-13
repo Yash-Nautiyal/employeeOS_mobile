@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:shimmer/shimmer.dart';
 
-import 'package:employeeos/view/chat/presentation/theme/chat_dimensions.dart';
 import 'package:employeeos/core/index.dart';
 import 'package:employeeos/view/chat/domain/index.dart';
 

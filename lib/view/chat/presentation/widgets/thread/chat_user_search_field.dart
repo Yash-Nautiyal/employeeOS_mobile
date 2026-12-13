@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import 'package:employeeos/view/chat/presentation/theme/chat_dimensions.dart';
 import 'package:employeeos/core/index.dart';
 import 'package:employeeos/view/chat/domain/index.dart';
 

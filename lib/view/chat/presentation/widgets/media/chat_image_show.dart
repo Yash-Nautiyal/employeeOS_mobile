@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
-import 'package:employeeos/view/chat/presentation/theme/chat_dimensions.dart';
 import 'package:employeeos/core/index.dart';
 import 'package:employeeos/view/chat/domain/index.dart';
 
@@ -24,12 +23,10 @@ class ChatImageShow extends StatefulWidget {
   State<ChatImageShow> createState() => _ChatImageShowState();
 }
 
-class _ChatImageShowState extends State<ChatImageShow>
-    with SingleTickerProviderStateMixin {
+class _ChatImageShowState extends State<ChatImageShow> {
   late PageController _pageController;
   late int _currentIndex;
   late ScrollController _thumbnailScrollController;
-  late AnimationController _animationController;
 
   @override
   void initState() {
@@ -37,19 +34,13 @@ class _ChatImageShowState extends State<ChatImageShow>
     _currentIndex = widget.index;
     _pageController = PageController(initialPage: _currentIndex);
     _thumbnailScrollController = ScrollController();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    )..forward();
 
-    // Add listener to automatically scroll thumbnails when page changes
     _pageController.addListener(_scrollToCurrentThumbnail);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // now it's safe to depend on InheritedWidgets like MediaQuery, Theme, etc.
     for (var url in widget.imageUrlsandFileName.keys) {
       precacheImage(CachedNetworkImageProvider(url), context);
     }
@@ -60,12 +51,10 @@ class _ChatImageShowState extends State<ChatImageShow>
     _pageController.removeListener(_scrollToCurrentThumbnail);
     _pageController.dispose();
     _thumbnailScrollController.dispose();
-    _animationController.dispose();
     super.dispose();
   }
 
   void _scrollToCurrentThumbnail() {
-    // Only scroll when page is settled
     if (_pageController.page == _pageController.page?.round()) {
       const thumbnailWidth = 96.0; // 80 for thumbnail + 16 for margin
       final screenWidth = MediaQuery.of(context).size.width;
@@ -103,7 +92,6 @@ class _ChatImageShowState extends State<ChatImageShow>
       ),
       body: Column(
         children: [
-          // Fullscreen image viewer
           Expanded(
             child: Hero(
               tag: 'image_${widget.imageUrl}',
@@ -113,8 +101,6 @@ class _ChatImageShowState extends State<ChatImageShow>
                 onPageChanged: (index) {
                   setState(() {
                     _currentIndex = index;
-                    // _animationController.reset();
-                    // _animationController.forward();
                   });
                   _scrollToCurrentThumbnail();
                 },
@@ -141,7 +127,6 @@ class _ChatImageShowState extends State<ChatImageShow>
               ),
             ),
           ),
-          // Image file name with animation
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             transitionBuilder: (Widget child, Animation<double> animation) {
@@ -171,7 +156,6 @@ class _ChatImageShowState extends State<ChatImageShow>
               ),
             ),
           ),
-          // Scrollable image previews with animations
           Container(
             height: 70,
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.tight),

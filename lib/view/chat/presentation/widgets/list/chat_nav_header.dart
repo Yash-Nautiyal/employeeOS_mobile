@@ -54,22 +54,6 @@ class ChatNavHeader extends StatelessWidget implements PreferredSizeWidget {
               Flexible(
                 child: Row(
                   children: [
-                    // badges.Badge(
-                    //   badgeContent: CircleAvatar(
-                    //     radius: 6.7,
-                    //     backgroundColor: theme.scaffoldBackgroundColor,
-                    //     child: const CircleAvatar(
-                    //       radius: 5,
-                    //       backgroundColor: AppPallete.successMain,
-                    //     ),
-                    //   ),
-                    //   badgeStyle:
-                    //       const badges.BadgeStyle(badgeColor: Colors.transparent),
-                    //   position: badges.BadgePosition.bottomEnd(end: -7, bottom: -2),
-                    //   child: const CircleAvatar(
-                    //     radius: 23,
-                    //   ),
-                    // ),
                     const Spacer(),
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 300),

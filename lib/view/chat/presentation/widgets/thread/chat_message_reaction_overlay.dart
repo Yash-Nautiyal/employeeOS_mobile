@@ -4,7 +4,6 @@ import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/foundation.dart' as foundation;
 import 'package:flutter/material.dart';
 
-import 'package:employeeos/view/chat/presentation/theme/chat_dimensions.dart';
 import 'package:employeeos/core/index.dart';
 
 class ChatMessageReactionsOverlay extends StatefulWidget {
@@ -103,7 +102,6 @@ class _ChatMessageReactionsOverlayState
               searchViewConfig: const SearchViewConfig(),
             ),
             onEmojiSelected: ((category, emoji) {
-              // pop the bottom sheet
               Navigator.pop(context);
               widget.onPick(emoji.emoji);
             }),
@@ -118,7 +116,7 @@ class _ChatMessageReactionsOverlayState
     final theme = Theme.of(context);
     final isMe = widget.isMe;
 
-    const Offset lift = Offset(0, -2); // gentle outward lift
+    const Offset lift = Offset(0, -2);
 
     return AnimatedBuilder(
       animation: _t,
@@ -126,7 +124,6 @@ class _ChatMessageReactionsOverlayState
         final v = _t.value;
         return Stack(
           children: [
-            // Frosted backdrop
             Positioned.fill(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -140,9 +137,7 @@ class _ChatMessageReactionsOverlayState
               ),
             ),
 
-            // ----------------------------------------------------
-            // FIX 1: THE ELEVATED BUBBLE (Prevents text clipping)
-            // ----------------------------------------------------
+            // Lifted copy of the bubble, at its in-list width.
             CompositedTransformFollower(
               link: widget.anchor,
               showWhenUnlinked: false,
@@ -151,11 +146,10 @@ class _ChatMessageReactionsOverlayState
                 opacity: v,
                 child: Transform.scale(
                   scale: 1 + 0.03 * v,
-                  // Scale from the correct edge so it expands inward, not outward!
+                  // Grow from the author's edge so it never leaves the screen.
                   alignment:
                       isMe ? Alignment.centerRight : Alignment.centerLeft,
                   child: SizedBox(
-                    // Lock the overlay bubble to its original exact pixel width!
                     width: widget.bubbleWidth,
                     child: widget.bubble,
                   ),
@@ -163,19 +157,13 @@ class _ChatMessageReactionsOverlayState
               ),
             ),
 
-            // ----------------------------------------------------
-            // FIX 2: THE EMOJI BAR (Prevents yellow/black overflow)
-            // ----------------------------------------------------
+            // Emoji bar, aligned to the bubble's author edge.
             CompositedTransformFollower(
               link: widget.anchor,
               showWhenUnlinked: false,
-              // Anchor perfectly to the edge of the bubble
               offset: Offset(isMe ? widget.bubbleWidth : 0, -70),
-
               child: FractionalTranslation(
-                // Pull the bar backward by 100% of its own intrinsic width
                 translation: Offset(isMe ? -1 : 0, 0),
-
                 child: Transform.translate(
                   offset: Offset(0, 12 * (1 - v)),
                   child: Transform.scale(

@@ -5,7 +5,6 @@ import 'package:mime/mime.dart';
 
 import 'package:employeeos/core/index.dart';
 import 'package:employeeos/view/chat/domain/index.dart';
-import 'package:employeeos/view/chat/presentation/theme/chat_dimensions.dart';
 import 'package:employeeos/view/chat/presentation/widgets/thread/chat_messages.dart';
 
 /// A message of mine the thread doesn't show yet: faded with a clock while

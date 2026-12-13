@@ -103,8 +103,6 @@ class _ConversationViewState extends State<_ConversationView> {
       !widget.isNewChat ||
       context.read<NewChatCubit>().state.participant != null;
 
-  // --- Sending ---------------------------------------------------------------
-
   /// Sends to the thread, or creates the new chat with this first message.
   /// Completes once the request settled.
   Future<void> _send({String? text, List<File>? attachments}) {
@@ -129,8 +127,6 @@ class _ConversationViewState extends State<_ConversationView> {
       attachments: items.map((item) => File(item.path)).toList(),
     ).whenComplete(() => onDone?.call());
   }
-
-  // --- Attachments -----------------------------------------------------------
 
   Future<void> _pick(FileType type) async {
     final result =
@@ -176,8 +172,6 @@ class _ConversationViewState extends State<_ConversationView> {
     );
   }
 
-  // --- Share -----------------------------------------------------------------
-
   void _maybeOpenShare() {
     if (!mounted) return;
     final payload = chatShareToOpen(
@@ -214,8 +208,6 @@ class _ConversationViewState extends State<_ConversationView> {
     // once it is done with them.
     unawaited(shareCubit.clear(after: sent == true ? uploaded.future : null));
   }
-
-  // --- Build -----------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {

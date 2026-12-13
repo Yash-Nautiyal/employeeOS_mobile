@@ -183,18 +183,15 @@ class _ChatScreenBodyState extends State<_ChatScreenBody> {
                     onNewChat: _newChat,
                   ),
                   Expanded(
-                    child: widget.conversationId == null && !widget.isNewChat
-                        ? _card(EmptyContent(
-                            icon: 'assets/icons/empty/ic-chat-active.svg',
-                            title: 'Select a chat',
-                            description:
-                                'Pick a conversation, or start a new one.',
-                            action: FilledButton(
-                              onPressed: _newChat,
-                              child: const Text('New chat'),
-                            ),
-                          ))
-                        : _pane(widget.conversationId),
+                    // Same top gap and corners as the rail beside it.
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.inline),
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(AppRadius.sheet)),
+                        child: _widePane(),
+                      ),
+                    ),
                   ),
                 ],
               );
@@ -204,6 +201,18 @@ class _ChatScreenBodyState extends State<_ChatScreenBody> {
       ],
     );
   }
+
+  Widget _widePane() => widget.conversationId == null && !widget.isNewChat
+      ? _card(EmptyContent(
+          icon: 'assets/icons/empty/ic-chat-active.svg',
+          title: 'Select a chat',
+          description: 'Pick a conversation, or start a new one.',
+          action: FilledButton(
+            onPressed: _newChat,
+            child: const Text('New chat'),
+          ),
+        ))
+      : _pane(widget.conversationId);
 
   Widget _shareBanner() {
     return BlocBuilder<ShareCubit, ShareState>(
